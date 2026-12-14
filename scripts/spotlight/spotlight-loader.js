@@ -443,3 +443,119 @@
 
   start();
 })();
+// Sliding active-tab pill (all emby-tabs bars: home Accueil/Favoris, libraries, ...).
+// Independent from the Spotlight banner above; it only lives in this file because
+// this is the one script Abyss injects into every page. It measures the active tab
+// and exposes its box as CSS variables on the tab bar; abyss.css draws and animates
+// the pill (.abyss-tabs-ready::before). Without this script tabs keep the static pill.
+(function () {
+  var SLIDER = ".emby-tabs-slider";
+  var READY = "abyss-tabs-ready";
+  var INSTANT = "abyss-tabs-instant";
+  var scheduled = false;
+  var resizeObserver = null;
+  var observed = [];
+
+  function safe(fn) {
+    try {
+      fn();
+    } catch (err) {
+      try { console.warn("[abyss-tabs]", err); } catch (e2) { /* no console */ }
+    }
+  }
+
+  function round(n) {
+    return Math.round(n * 100) / 100;
+  }
+
+  function place(slider) {
+    var active = slider.querySelector(".emby-tab-button-active");
+    if (!active || !slider.getClientRects().length || !active.offsetWidth) {
+      // Hidden bar: forget the position so it reappears without sliding
+      // from a stale tab.
+      if (slider.classList.contains(READY)) {
+        slider.classList.remove(READY);
+        slider.removeAttribute("data-abyss-tab");
+      }
+      return;
+    }
+    if (resizeObserver && observed.indexOf(slider) === -1) {
+      observed.push(slider);
+      resizeObserver.observe(slider);
+    }
+    var s = slider.getBoundingClientRect();
+    var a = active.getBoundingClientRect();
+    var x = round(a.left - s.left - slider.clientLeft + slider.scrollLeft);
+    var y = round(a.top - s.top - slider.clientTop + slider.scrollTop);
+    var w = round(a.width);
+    var h = round(a.height);
+    var key = x + "," + y + "," + w + "," + h;
+    if (slider.getAttribute("data-abyss-tab") === key) return;
+    var first = !slider.classList.contains(READY);
+    if (first) slider.classList.add(INSTANT);
+    slider.style.setProperty("--abyss-tab-x", x + "px");
+    slider.style.setProperty("--abyss-tab-y", y + "px");
+    slider.style.setProperty("--abyss-tab-w", w + "px");
+    slider.style.setProperty("--abyss-tab-h", h + "px");
+    slider.setAttribute("data-abyss-tab", key);
+    if (first) {
+      slider.classList.add(READY);
+      // Commit the first position without animation, then enable transitions.
+      window.getComputedStyle(slider, "::before").getPropertyValue("transform");
+      slider.classList.remove(INSTANT);
+    }
+  }
+
+  function forgetDetached() {
+    // Tab bars are recreated on navigation: stop observing the old ones.
+    for (var i = observed.length - 1; i >= 0; i--) {
+      if (!observed[i].isConnected) {
+        resizeObserver.unobserve(observed[i]);
+        observed.splice(i, 1);
+      }
+    }
+  }
+
+  function scan() {
+    scheduled = false;
+    if (resizeObserver) safe(forgetDetached);
+    var sliders = document.querySelectorAll(SLIDER);
+    for (var i = 0; i < sliders.length; i++) {
+      (function (slider) { safe(function () { place(slider); }); })(sliders[i]);
+    }
+  }
+
+  function schedule() {
+    if (scheduled) return;
+    scheduled = true;
+    (window.requestAnimationFrame || setTimeout)(scan);
+  }
+
+  function onMutations(list) {
+    // A tab switch (class change inside a tab bar) is handled at once so the
+    // pill starts moving in the same frame as the text colour.
+    for (var i = 0; i < list.length; i++) {
+      var t = list[i].target;
+      if (t && t.nodeType === 1 && t.closest && t.closest(SLIDER)) {
+        scan();
+        return;
+      }
+    }
+    schedule();
+  }
+
+  function start() {
+    safe(function () {
+      if (typeof ResizeObserver === "function") resizeObserver = new ResizeObserver(schedule);
+      new MutationObserver(onMutations).observe(document.body, {
+        subtree: true, childList: true, attributes: true, attributeFilter: ["class"]
+      });
+      window.addEventListener("resize", schedule);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
+      schedule();
+    });
+  }
+
+  if (document.body) start();
+  else document.addEventListener("DOMContentLoaded", start);
+})();

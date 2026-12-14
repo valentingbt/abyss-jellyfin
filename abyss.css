@@ -1074,6 +1074,47 @@ a[data-role="button"]:hover {
     color: #121212 !important;
 }
 
+/* Sliding active-tab pill: one pill glides to the selected tab instead of each
+   tab switching its own background. Its position is set by the tab part of
+   scripts/spotlight/spotlight-loader.js; without that script the static pill
+   above is kept. */
+.emby-tabs-slider.abyss-tabs-ready {
+    position: relative;
+    isolation: isolate;
+}
+
+.emby-tabs-slider.abyss-tabs-ready::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--abyss-tab-w, 0);
+    height: var(--abyss-tab-h, 0);
+    transform: translate(var(--abyss-tab-x, 0), var(--abyss-tab-y, 0));
+    background: rgb(var(--abyss-accent));
+    border-radius: 50px;
+    z-index: -1;
+    pointer-events: none;
+    transition: transform 0.45s var(--abyss-ease),
+        width 0.45s var(--abyss-ease),
+        height 0.45s var(--abyss-ease);
+}
+
+.emby-tabs-slider.abyss-tabs-instant::before {
+    transition: none;
+}
+
+.emby-tabs-slider.abyss-tabs-ready .emby-tab-button-active,
+.emby-tabs-slider.abyss-tabs-ready .emby-tab-button.show-focus:focus.emby-tab-button-active {
+    background: transparent !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .emby-tabs-slider.abyss-tabs-ready::before {
+        transition: none;
+    }
+}
+
 .button-flat:hover {
     background: rgba(0, 0, 0, 0.4);
     color: rgb(var(--abyss-accent)) !important;
