@@ -1093,6 +1093,10 @@ a[data-role="button"]:hover {
     color: rgba(245, 245, 247);
 }
 
+.emby-button.button-submit {
+    color: rgb(245, 245, 247);
+}
+
 html[data-theme="dark"] #displayPreferencesPage form button[type="submit"].MuiButton-root {
     position: sticky;
     bottom: 48px;
