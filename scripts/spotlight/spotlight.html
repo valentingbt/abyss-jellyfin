@@ -119,6 +119,7 @@
 			const FIELDS = 'Overview,RunTimeTicks,UserData,OfficialRating,CommunityRating,SeriesName,SeriesId,ParentIndexNumber,IndexNumber,PlaybackPositionTicks';
 			const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 			const imageCache = new Map();
+			const imageSizes = new Map();
 			let items = [];
 			let currentIndex = 0;
 			let autoTimer = null;
@@ -302,13 +303,17 @@
 				if (type === 'Logo') {
 					return { width: Math.min(960, Math.ceil(window.innerWidth * 0.55 * dpr)), height: Math.min(360, Math.ceil(120 * dpr)) };
 				}
-				return { width: Math.min(2560, Math.ceil(window.innerWidth * dpr)), height: Math.min(1440, Math.ceil(window.innerHeight * dpr)) };
+				// The backdrop covers the banner and zooms up to 1.08x.
+				return { width: Math.min(2560, Math.ceil(window.innerWidth * dpr * 1.08)), height: Math.min(1440, Math.ceil(window.innerHeight * dpr * 1.08)) };
 			}
 
 			function imageUrl(itemId, type, index = null) {
 				const { width, height } = imageDimensions(type);
 				const suffix = index == null ? '' : `/${index}`;
-				return `${base}/Items/${itemId}/Images/${type}${suffix}?quality=88&maxWidth=${width}&maxHeight=${height}`;
+				// Logos fit inside their box. Backdrops cover the banner, so ask the server for an image that
+				// fills the box: maxWidth/maxHeight returned one that fit inside it, which was then stretched.
+				const size = type === 'Logo' ? `maxWidth=${width}&maxHeight=${height}` : `fillWidth=${width}&fillHeight=${height}`;
+				return `${base}/Items/${itemId}/Images/${type}${suffix}?quality=88&${size}`;
 			}
 
 			async function fetchImage(url, signal) {
@@ -328,6 +333,27 @@
 			function clearImageCache() {
 				for (const objectUrl of imageCache.values()) URL.revokeObjectURL(objectUrl);
 				imageCache.clear();
+				imageSizes.clear();
+			}
+
+			async function imageSize(objectUrl) {
+				if (imageSizes.has(objectUrl)) return imageSizes.get(objectUrl);
+				const size = await new Promise(resolve => {
+					const probe = new Image();
+					probe.onload = () => resolve({ width: probe.naturalWidth, height: probe.naturalHeight });
+					probe.onerror = () => resolve(null);
+					probe.src = objectUrl;
+				});
+				imageSizes.set(objectUrl, size);
+				return size;
+			}
+
+			// True when the image would be stretched more than 1.5x to cover the banner (typically a small episode still).
+			async function isTooSmall(objectUrl) {
+				const size = await imageSize(objectUrl);
+				if (!size || !size.width || !size.height) return false;
+				const dpr = Math.min(window.devicePixelRatio || 1, 2);
+				return Math.max(window.innerWidth * dpr / size.width, window.innerHeight * dpr / size.height) > 1.5;
 			}
 
 			function wait(ms, signal) {
@@ -552,9 +578,13 @@
 				} else {
 					backdrop = urls.primary ? await fetchImage(urls.primary, signal) : null;
 					primaryBackdrop = Boolean(backdrop);
-					if (!backdrop) {
-						backdrop = await fetchImage(urls.backdrop, signal);
-						primaryBackdrop = false;
+					// No episode image, or one too small to stay sharp: use the series backdrop when there is one.
+					if (!backdrop || await isTooSmall(backdrop)) {
+						const seriesBackdrop = await fetchImage(urls.backdrop, signal);
+						if (seriesBackdrop) {
+							backdrop = seriesBackdrop;
+							primaryBackdrop = false;
+						}
 					}
 				}
 				return { backdrop, logo: await logoPromise, primaryBackdrop };
