@@ -565,7 +565,7 @@
   if (document.body) start();
   else document.addEventListener("DOMContentLoaded", start);
 })();
-// Episode list on the series page (desktop layout), like streaming services do:
+// Episode list on the series page (desktop, TV and phone layouts), like streaming services do:
 // season buttons and the episodes of the chosen season replace the season posters.
 // Independent from the banner and the tab pill above. The rows reuse Jellyfin's own
 // list markup inside an emby-itemscontainer, so play, details and the context menu
@@ -734,6 +734,12 @@
     content.appendChild(buttons);
 
     row.appendChild(content);
+    // The phone layout shows the overview under the row instead of beside it.
+    if (episode.Overview) {
+      var bottom = el("div", "listItem-bottomoverview secondary");
+      bottom.appendChild(el("bdi", null, episode.Overview));
+      row.appendChild(bottom);
+    }
     return row;
   }
 
@@ -865,7 +871,9 @@
     if (old && old.getAttribute("data-series") !== id) clear(page);
 
     var section = page.querySelector("#listChildrenCollapsible");
-    if (!id || !api || !section || !document.documentElement.classList.contains("layout-desktop")) {
+    var root = document.documentElement.classList;
+    var supported = root.contains("layout-desktop") || root.contains("layout-tv") || root.contains("layout-mobile");
+    if (!id || !api || !section || !supported) {
       clear(page);
       return;
     }
