@@ -58,6 +58,48 @@
 		// Updated automatically by the installer on each install/update.
 		const ABYSS_SPOTLIGHT_VERSION = '1.2.3';
 
+		// UI strings, picked from the language Jellyfin is displayed in (the parent page's <html lang>),
+		// falling back to the browser language, then English.
+		const ABYSS_I18N = {
+			en: {
+				play: 'Play', resume: 'Resume', playEpisode: 'Play {0}', continueEpisode: 'Continue {0}',
+				viewDetails: 'View item details', viewDetailsFor: 'View details for {0}', showItem: 'Show item {0}',
+				nothingToShow: 'Nothing to show', dismiss: 'Dismiss notification', viewRelease: 'View release',
+				dontShowAgain: "Don't show again", updateAvailable: 'Abyss v{0} available, download and re-run the installer to update.'
+			},
+			fr: {
+				play: 'Lecture', resume: 'Reprendre', playEpisode: 'Lire {0}', continueEpisode: 'Continuer {0}',
+				viewDetails: 'Voir les détails', viewDetailsFor: 'Voir les détails de {0}', showItem: 'Afficher l’élément {0}',
+				nothingToShow: 'Rien à afficher', dismiss: 'Fermer la notification', viewRelease: 'Voir la version',
+				dontShowAgain: 'Ne plus afficher', updateAvailable: 'Abyss v{0} est disponible : téléchargez-le et relancez l’installateur pour mettre à jour.'
+			}
+		};
+
+		function abyssLanguage() {
+			let lang = '';
+			try { lang = window.parent.document.documentElement.lang || ''; } catch { /* cross-origin parent */ }
+			return (lang || navigator.language || 'en').toLowerCase();
+		}
+
+		function t(key, ...args) {
+			const lang = abyssLanguage();
+			const dict = ABYSS_I18N[lang] || ABYSS_I18N[lang.split('-')[0]] || ABYSS_I18N.en;
+			let text = dict[key] ?? ABYSS_I18N.en[key] ?? key;
+			args.forEach((value, index) => { text = text.replace(`{${index}}`, () => String(value)); });
+			return text;
+		}
+
+		function applyStaticLabels() {
+			document.documentElement.lang = abyssLanguage();
+			const set = (id, fn) => { const el = document.getElementById(id); if (el) fn(el); };
+			set('clickzone', el => el.setAttribute('aria-label', t('viewDetails')));
+			set('empty', el => { el.textContent = t('nothingToShow'); });
+			set('update-dismiss', el => el.setAttribute('aria-label', t('dismiss')));
+			set('update-link', el => { el.textContent = t('viewRelease'); });
+			set('update-mute', el => { el.textContent = t('dontShowAgain'); });
+		}
+		applyStaticLabels();
+
 		(() => {
 			const $ = id => document.getElementById(id);
 			const AUTO_INTERVAL = 5000;
@@ -341,7 +383,7 @@
 					if (!latest || !semverGt(latest, ABYSS_SPOTLIGHT_VERSION)) return;
 					const muteKey = `abyss-update-muted-v${latest}`;
 					if (localStorage.getItem(muteKey)) return;
-					$('update-text').textContent = `Abyss v${latest} available, download and re-run the installer to update.`;
+					$('update-text').textContent = t('updateAvailable', latest);
 					$('update-link').href = data.html_url || `https://github.com/AumGupta/abyss-jellyfin/releases/tag/v${latest}`;
 					$('update-toast').style.display = 'flex';
 					requestAnimationFrame(() => $('update-toast').classList.add('visible'));
@@ -458,7 +500,7 @@
 						const dot = document.createElement('button');
 						dot.type = 'button';
 						dot.className = 'dot';
-						dot.setAttribute('aria-label', `Show item ${index + 1}`);
+						dot.setAttribute('aria-label', t('showItem', index + 1));
 						dot.addEventListener('click', event => {
 							event.stopPropagation();
 							selectItem(index);
@@ -612,7 +654,7 @@
 
 				try {
 					const isResume = item._source === 'resume';
-					const playLabel = isResume ? (isEpisode ? `Continue ${episodePrefix}` : 'Resume') : (isEpisode ? `Play ${episodePrefix}`.trim() : 'Play');
+					const playLabel = isResume ? (isEpisode && episodePrefix ? t('continueEpisode', episodePrefix) : t('resume')) : (isEpisode && episodePrefix ? t('playEpisode', episodePrefix) : t('play'));
 					const playButton = document.createElement('button');
 					playButton.type = 'button';
 					playButton.className = 'btn btn-play';
@@ -622,7 +664,7 @@
 					const infoButton = document.createElement('a');
 					infoButton.className = 'btn btn-info';
 					infoButton.href = `#${detailRoute}`;
-					infoButton.setAttribute('aria-label', `View details for ${title}`);
+					infoButton.setAttribute('aria-label', t('viewDetailsFor', title));
 					setButtonContent(infoButton, SVG_INFO);
 					infoButton.addEventListener('click', event => { event.preventDefault(); navigateTo(detailRoute); });
 					const buttonsContainer = $('buttons');
@@ -662,7 +704,7 @@
 				}
 
 				try {
-					$('clickzone').setAttribute('aria-label', `View details for ${title}`);
+					$('clickzone').setAttribute('aria-label', t('viewDetailsFor', title));
 					$('clickzone').onclick = () => navigateTo(detailRoute);
 				} catch (error) {
 					console.error('[Abyss Spotlight] clickzone section failed:', error);
