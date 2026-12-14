@@ -565,3 +565,338 @@
   if (document.body) start();
   else document.addEventListener("DOMContentLoaded", start);
 })();
+// Episode list on the series page (desktop layout), like streaming services do:
+// season buttons and the episodes of the chosen season replace the season posters.
+// Independent from the banner and the tab pill above. The rows reuse Jellyfin's own
+// list markup inside an emby-itemscontainer, so play, details and the context menu
+// are handled by Jellyfin itself. abyss.css styles the block and hides the posters
+// (.abyss-episodes-ready); without the theme this script does nothing.
+(function () {
+  "use strict";
+
+  var LIMIT = 10; // rows shown before "Show all" on a long season
+  var MARKER = "--abyss-episodes";
+  var TEXT = {
+    en: { play: "Play", info: "Details", more: "More", all: "Show all {n} episodes" },
+    fr: { play: "Lecture", info: "Informations", more: "Plus", all: "Afficher les {n} épisodes" },
+    es: { play: "Reproducir", info: "Detalles", more: "Más", all: "Mostrar los {n} episodios" },
+    de: { play: "Abspielen", info: "Details", more: "Mehr", all: "Alle {n} Folgen anzeigen" },
+  };
+  var run = 0;
+
+  function text(key) {
+    var lang = (document.documentElement.lang || "en").slice(0, 2).toLowerCase();
+    return (TEXT[lang] || TEXT.en)[key];
+  }
+
+  function el(tag, cls, content) {
+    var node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (content != null) node.textContent = content;
+    return node;
+  }
+
+  // Jellyfin registers its elements with the v0 polyfill: the type goes in as a string.
+  function upgraded(tag, type) {
+    var node = document.createElement(tag, type);
+    node.setAttribute("is", type);
+    return node;
+  }
+
+  function icon(name) {
+    var span = el("span", "material-icons " + name);
+    span.setAttribute("aria-hidden", "true");
+    return span;
+  }
+
+  function currentPage() {
+    return document.querySelector("#itemDetailPage:not(.hide)");
+  }
+
+  function shown(page) {
+    return page.isConnected && !page.classList.contains("hide");
+  }
+
+  function currentId() {
+    var match = /[?&]id=([0-9a-f]{32})/i.exec(location.hash);
+    return match ? match[1].toLowerCase() : null;
+  }
+
+  function themed(section) {
+    return getComputedStyle(section).getPropertyValue(MARKER).trim() === "1";
+  }
+
+  function clear(page) {
+    var section = page.querySelector("#listChildrenCollapsible");
+    if (section) section.classList.remove("abyss-episodes-ready");
+    Array.prototype.forEach.call(page.querySelectorAll(".abyss-episodes"), function (old) {
+      old.remove();
+    });
+  }
+
+  function runtime(ticks) {
+    if (!ticks) return "";
+    var minutes = Math.max(1, Math.round(ticks / 600000000));
+    var hours = Math.floor(minutes / 60);
+    return hours ? hours + "h " + (minutes % 60) + "m" : minutes + "m";
+  }
+
+  function imageUrl(api, episode) {
+    var tags = episode.ImageTags || {};
+    var opts = { fillWidth: 500, fillHeight: 281, quality: 90 };
+    if (tags.Primary) {
+      opts.type = "Primary";
+      opts.tag = tags.Primary;
+      return api.getImageUrl(episode.Id, opts);
+    }
+    if (episode.ParentThumbItemId && episode.ParentThumbImageTag) {
+      opts.type = "Thumb";
+      opts.tag = episode.ParentThumbImageTag;
+      return api.getImageUrl(episode.ParentThumbItemId, opts);
+    }
+    if (episode.ParentBackdropItemId && episode.ParentBackdropImageTags && episode.ParentBackdropImageTags.length) {
+      opts.type = "Backdrop";
+      opts.tag = episode.ParentBackdropImageTags[0];
+      return api.getImageUrl(episode.ParentBackdropItemId, opts);
+    }
+    return null;
+  }
+
+  function actionButton(cls, action, title, iconName) {
+    var button = upgraded("button", "paper-icon-button-light");
+    button.type = "button";
+    button.className = cls + " itemAction paper-icon-button-light";
+    button.setAttribute("data-action", action);
+    button.title = title;
+    button.appendChild(icon(iconName));
+    return button;
+  }
+
+  function episodeRow(api, episode) {
+    var data = episode.UserData || {};
+    var row = el("div", "listItem listItem-largeImage listItem-withContentWrapper");
+    row.setAttribute("data-action", "none");
+    row.setAttribute("data-isfolder", "false");
+    row.setAttribute("data-id", episode.Id);
+    row.setAttribute("data-serverid", episode.ServerId || api.serverId());
+    row.setAttribute("data-type", "Episode");
+    row.setAttribute("data-mediatype", "Video");
+    if (data.PlaybackPositionTicks) row.setAttribute("data-positionticks", data.PlaybackPositionTicks);
+
+    var content = el("div", "listItem-content");
+    var image = el("div", "listItemImage listItemImage-large itemAction");
+    image.setAttribute("data-action", "link");
+    var url = imageUrl(api, episode);
+    if (url) image.style.backgroundImage = 'url("' + url + '")';
+    if (data.Played) {
+      var indicators = el("div", "indicators listItemIndicators");
+      var played = el("div", "playedIndicator indicator");
+      played.appendChild(icon("indicatorIcon check"));
+      indicators.appendChild(played);
+      image.appendChild(indicators);
+    } else if (data.PlayedPercentage) {
+      var bar = el("div", "itemProgressBar");
+      var fill = el("div", "itemProgressBarForeground");
+      fill.style.width = Math.min(100, Math.max(1, data.PlayedPercentage)) + "%";
+      bar.appendChild(fill);
+      image.appendChild(bar);
+    }
+    image.appendChild(actionButton("listItemImageButton", "resume", text("play"), "listItemImageButton-icon play_arrow"));
+    content.appendChild(image);
+
+    var body = el("div", "listItemBody itemAction");
+    var title = el("div", "listItemBodyText");
+    var number = episode.IndexNumber != null ? episode.IndexNumber + ". " : "";
+    title.appendChild(el("bdi", null, number + (episode.Name || "")));
+    body.appendChild(title);
+
+    var info = el("div", "secondary listItemMediaInfo listItemBodyText");
+    var length = runtime(episode.RunTimeTicks);
+    if (length) info.appendChild(el("div", "mediaInfoItem", length));
+    if (episode.CommunityRating) {
+      var rating = el("div", "starRatingContainer mediaInfoItem");
+      rating.appendChild(icon("starIcon star"));
+      rating.appendChild(document.createTextNode(episode.CommunityRating.toFixed(1)));
+      info.appendChild(rating);
+    }
+    body.appendChild(info);
+
+    if (episode.Overview) {
+      var overview = el("div", "secondary listItem-overview listItemBodyText");
+      overview.appendChild(el("bdi", null, episode.Overview));
+      body.appendChild(overview);
+    }
+    content.appendChild(body);
+
+    var buttons = el("div", "listViewUserDataButtons");
+    buttons.appendChild(actionButton("listItemButton", "link", text("info"), "info_outline"));
+    buttons.appendChild(actionButton("listItemButton", "menu", text("more"), "more_vert"));
+    content.appendChild(buttons);
+
+    row.appendChild(content);
+    return row;
+  }
+
+  function selectTab(block, seasonId) {
+    Array.prototype.forEach.call(block.querySelectorAll(".abyss-season-tab"), function (tab) {
+      var active = tab.getAttribute("data-id") === seasonId;
+      tab.classList.toggle("abyss-season-tab-active", active);
+      tab.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    block.setAttribute("data-season", seasonId);
+  }
+
+  // Fills the block with one season. Resolves to false when a newer request took over.
+  function showSeason(api, block, seriesId, season, token) {
+    selectTab(block, season.Id);
+
+    return api.getEpisodes(seriesId, {
+      seasonId: season.Id,
+      userId: api.getCurrentUserId(),
+      Fields: "Overview",
+      EnableImageTypes: "Primary,Thumb,Backdrop",
+    }).then(function (result) {
+      if (token !== run || block.getAttribute("data-season") !== season.Id) return false;
+      var episodes = result.Items || [];
+      var next = -1;
+      episodes.some(function (episode, index) {
+        if (episode.UserData && !episode.UserData.Played) { next = index; return true; }
+        return false;
+      });
+      // Collapse a long season, unless that would hide the next episode to watch.
+      var collapsed = episodes.length > LIMIT + 2 && next < LIMIT;
+      var fragment = document.createDocumentFragment();
+      episodes.forEach(function (episode, index) {
+        var row = episodeRow(api, episode);
+        if (collapsed && index >= LIMIT) row.classList.add("abyss-episode-extra");
+        fragment.appendChild(row);
+      });
+      var list = block.querySelector(".abyss-episodes-list");
+      list.textContent = "";
+      list.appendChild(fragment);
+      block.classList.toggle("abyss-episodes-collapsed", collapsed);
+      block.querySelector(".abyss-episodes-more").textContent = text("all").replace("{n}", episodes.length);
+      return true;
+    });
+  }
+
+  function firstSeason(seasons, wanted) {
+    var found = null;
+    seasons.some(function (season) {
+      if (wanted && season.Id === wanted) { found = season; return true; }
+      return false;
+    });
+    // Otherwise the first regular season with something left to watch, then the
+    // first regular season, then whatever exists (a series with specials only).
+    if (!found) {
+      seasons.some(function (season) {
+        var data = season.UserData || {};
+        if (season.IndexNumber > 0 && data.UnplayedItemCount > 0) { found = season; return true; }
+        return false;
+      });
+    }
+    if (!found) {
+      seasons.some(function (season) {
+        if (season.IndexNumber > 0) { found = season; return true; }
+        return false;
+      });
+    }
+    return found || seasons[0];
+  }
+
+  function build(page, section, api, seriesId, seasons, token) {
+    var previous = page.querySelector(".abyss-episodes");
+    var wanted = previous && previous.getAttribute("data-series") === seriesId ? previous.getAttribute("data-season") : null;
+    var expanded = previous && wanted && !previous.classList.contains("abyss-episodes-collapsed");
+
+    var block = el("div", "abyss-episodes");
+    block.setAttribute("data-series", seriesId);
+
+    var tabs = el("div", "abyss-season-tabs");
+    tabs.setAttribute("role", "tablist");
+    seasons.forEach(function (season) {
+      var tab = el("button", "abyss-season-tab", season.Name);
+      tab.type = "button";
+      tab.setAttribute("role", "tab");
+      tab.setAttribute("data-id", season.Id);
+      tab.addEventListener("click", function () {
+        var before = block.getAttribute("data-season");
+        showSeason(api, block, seriesId, season, run).catch(function () {
+          // The rows still show the previous season: put its button back.
+          if (block.getAttribute("data-season") === season.Id) selectTab(block, before);
+        });
+      });
+      tabs.appendChild(tab);
+    });
+    block.appendChild(tabs);
+
+    var list = upgraded("div", "emby-itemscontainer");
+    list.className = "itemsContainer vertical-list abyss-episodes-list";
+    block.appendChild(list);
+
+    var more = el("button", "abyss-episodes-more raised emby-button");
+    more.type = "button";
+    more.addEventListener("click", function () {
+      block.classList.remove("abyss-episodes-collapsed");
+    });
+    block.appendChild(more);
+
+    // The block replaces the previous one only once its rows are there, so coming
+    // back to a series does not flash the season posters.
+    return showSeason(api, block, seriesId, firstSeason(seasons, wanted), token).then(function (done) {
+      if (!done || token !== run || !shown(page) || currentId() !== seriesId) return;
+      if (expanded) block.classList.remove("abyss-episodes-collapsed");
+      clear(page);
+      var content = section.querySelector("#childrenContent");
+      section.insertBefore(block, content ? content.nextSibling : null);
+      section.classList.add("abyss-episodes-ready");
+    });
+  }
+
+  // page: the detail page the viewshow event came from. Two of them can be visible
+  // for an instant during a transition, so it is not looked up again.
+  function refresh(attempt, page) {
+    var id = currentId();
+    var api = window.ApiClient;
+    var token = ++run;
+    if (!page) return;
+
+    var old = page.querySelector(".abyss-episodes");
+    if (old && old.getAttribute("data-series") !== id) clear(page);
+
+    var section = page.querySelector("#listChildrenCollapsible");
+    if (!id || !api || !section || !document.documentElement.classList.contains("layout-desktop")) {
+      clear(page);
+      return;
+    }
+    // The theme may still be loading on a direct visit: wait for its marker a little.
+    if (!themed(section)) {
+      clear(page);
+      if ((attempt || 0) < 10) {
+        setTimeout(function () {
+          if (token === run) refresh((attempt || 0) + 1, page);
+        }, 500);
+      }
+      return;
+    }
+
+    api.getItem(api.getCurrentUserId(), id).then(function (item) {
+      if (token !== run) return;
+      if (!item || item.Type !== "Series") { clear(page); return; }
+      return api.getSeasons(id, { userId: api.getCurrentUserId() }).then(function (result) {
+        if (token !== run || !shown(page) || currentId() !== id) return;
+        var seasons = result.Items || [];
+        if (!seasons.length) { clear(page); return; }
+        return build(page, section, api, id, seasons, token);
+      });
+    }).catch(function () {
+      // Any failure leaves Jellyfin's own season posters in place.
+      if (token === run) clear(page);
+    });
+  }
+
+  document.addEventListener("viewshow", function (event) {
+    if (event.target && event.target.id === "itemDetailPage") refresh(0, event.target);
+  });
+  if (currentPage()) refresh(0, currentPage());
+})();

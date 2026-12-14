@@ -3279,3 +3279,131 @@ html[lang^="de"].layout-tv #itemDetailPage:has(.btnReplay:not(.hide)) .btnPlay .
         padding-bottom: 5em !important;
     }
 }
+
+
+/* ==========================================================================
+   Episode list on the series page (desktop layout). The block is built by the
+   script at the end of scripts/spotlight/spotlight-loader.js, which waits for
+   the marker below; both must come from the same version. Rows reuse
+   Jellyfin's own list markup, restyled here to be more compact.
+   ========================================================================== */
+
+.layout-desktop #itemDetailPage #listChildrenCollapsible {
+    --abyss-episodes: 1;
+}
+
+.layout-desktop #itemDetailPage #listChildrenCollapsible.abyss-episodes-ready > #childrenContent {
+    display: none;
+}
+
+.abyss-season-tabs {
+    display: flex;
+    gap: 0.5em;
+    margin: 0.2em 0 1.2em;
+    padding-bottom: 0.3em;
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+
+.abyss-season-tab {
+    flex: none;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    color: rgba(255, 255, 255, 0.78);
+    font: inherit;
+    font-weight: 500;
+    padding: 0.55em 1.25em;
+    cursor: pointer;
+    transition: background 0.25s var(--abyss-ease), color 0.25s var(--abyss-ease), border-color 0.25s var(--abyss-ease);
+}
+
+.abyss-season-tab:hover,
+.abyss-season-tab:focus-visible {
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    outline: none;
+}
+
+.abyss-season-tab-active,
+.abyss-season-tab-active:hover,
+.abyss-season-tab-active:focus-visible {
+    background: rgb(var(--abyss-accent));
+    border-color: rgb(var(--abyss-accent));
+    color: #121212;
+}
+
+.abyss-episodes-collapsed .abyss-episode-extra {
+    display: none;
+}
+
+.abyss-episodes-more {
+    display: none;
+    margin: 1em 0 0 !important;
+}
+
+.abyss-episodes-collapsed .abyss-episodes-more {
+    display: inline-flex;
+}
+
+/* Compact rows: a 16:9 still, title, facts and three lines of overview */
+.abyss-episodes .listItem {
+    padding: 0.55em 0.6em !important;
+    margin: 0 !important;
+    border-radius: var(--abyss-radius);
+}
+
+.abyss-episodes .listItem-content {
+    align-items: center;
+}
+
+.abyss-episodes .listItemImage.listItemImage-large {
+    width: 17em !important;
+    min-width: 17em !important;
+    height: auto !important;
+    aspect-ratio: 16 / 9;
+    margin-right: 1.6em !important;
+    background-size: cover !important;
+    background-position: center !important;
+    border-radius: calc(var(--abyss-radius) - 2px);
+    position: relative;
+    overflow: hidden;
+}
+
+.abyss-episodes .listItemBody {
+    padding: 0 !important;
+    max-width: 62em;
+}
+
+.abyss-episodes .listItemBody > .listItemBodyText:first-child {
+    font-size: 1.12em;
+    font-weight: 500;
+}
+
+.abyss-episodes .listItem-overview {
+    display: -webkit-box !important;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    white-space: normal !important;
+    margin-top: 0.35em !important;
+    line-height: 1.45;
+    color: rgba(255, 255, 255, 0.66);
+}
+
+.abyss-episodes .listViewUserDataButtons {
+    margin-left: auto;
+}
+
+.abyss-episodes .itemProgressBar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.55);
+}
+
+.abyss-episodes .itemProgressBarForeground {
+    height: 100%;
+    background: rgb(var(--abyss-accent));
+}
