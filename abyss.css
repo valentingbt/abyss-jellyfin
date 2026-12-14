@@ -1078,6 +1078,13 @@ a[data-role="button"]:hover {
    tab switching its own background. Its position is set by the tab part of
    scripts/spotlight/spotlight-loader.js; without that script the static pill
    above is kept. */
+/* Marker read by the script: it waits for this rule (i.e. for this stylesheet)
+   before measuring the tabs, so a late-loading theme cannot make the pill
+   slide in from the unstyled layout. */
+.emby-tabs-slider {
+    --abyss-tabs-pill: 1;
+}
+
 .emby-tabs-slider.abyss-tabs-ready {
     position: relative;
     isolation: isolate;

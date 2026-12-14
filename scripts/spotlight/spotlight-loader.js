@@ -476,6 +476,7 @@
       if (slider.classList.contains(READY)) {
         slider.classList.remove(READY);
         slider.removeAttribute("data-abyss-tab");
+        slider._abyssActiveTab = null;
       }
       return;
     }
@@ -483,6 +484,9 @@
       observed.push(slider);
       resizeObserver.observe(slider);
     }
+    // Wait for the theme: until abyss.css applies, the tabs still have their
+    // unstyled size. The ResizeObserver above calls back once it lands.
+    if (window.getComputedStyle(slider).getPropertyValue("--abyss-tabs-pill").trim() !== "1") return;
     var s = slider.getBoundingClientRect();
     var a = active.getBoundingClientRect();
     var x = round(a.left - s.left - slider.clientLeft + slider.scrollLeft);
@@ -491,16 +495,18 @@
     var h = round(a.height);
     var key = x + "," + y + "," + w + "," + h;
     if (slider.getAttribute("data-abyss-tab") === key) return;
-    var first = !slider.classList.contains(READY);
-    if (first) slider.classList.add(INSTANT);
+    // Only a tab switch slides; first placement, font loads and resizes snap.
+    var animate = slider.classList.contains(READY) && !!slider._abyssActiveTab && slider._abyssActiveTab !== active;
+    if (!animate) slider.classList.add(INSTANT);
     slider.style.setProperty("--abyss-tab-x", x + "px");
     slider.style.setProperty("--abyss-tab-y", y + "px");
     slider.style.setProperty("--abyss-tab-w", w + "px");
     slider.style.setProperty("--abyss-tab-h", h + "px");
     slider.setAttribute("data-abyss-tab", key);
-    if (first) {
-      slider.classList.add(READY);
-      // Commit the first position without animation, then enable transitions.
+    slider._abyssActiveTab = active;
+    slider.classList.add(READY);
+    if (!animate) {
+      // Commit the new position without a transition, then re-enable them.
       window.getComputedStyle(slider, "::before").getPropertyValue("transform");
       slider.classList.remove(INSTANT);
     }
