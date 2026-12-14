@@ -2975,3 +2975,307 @@ html[data-theme="dark"] .MuiDrawer-root *,
         transition-duration: 0.01ms !important;
     }
 }
+
+/* ==========================================================================
+   Streaming-style detail page (desktop layout, items that have a backdrop).
+   A sharp full-width backdrop with the logo, facts, overview and play button
+   on the left; the rest of the page slides over it on a solid background and
+   the technical details move to the bottom. Pages without a backdrop (people,
+   most collections), mobile and TV layouts keep the classic detail page.
+   ========================================================================== */
+
+.layout-desktop {
+    --abyss-page-bg: 16, 16, 16;
+}
+
+/* Play button label: the theme writes it in CSS, so translate it here. */
+html[lang^="fr"].layout-desktop #itemDetailPage .btnPlay .detailButton-content::after,
+html[lang^="fr"].layout-tv #itemDetailPage .btnPlay .detailButton-content::after {
+    content: "Lecture";
+}
+
+html[lang^="fr"].layout-desktop #itemDetailPage:has(.btnReplay:not(.hide)) .btnPlay .detailButton-content::after,
+html[lang^="fr"].layout-tv #itemDetailPage:has(.btnReplay:not(.hide)) .btnPlay .detailButton-content::after {
+    content: "Reprendre";
+}
+
+html[lang^="es"].layout-desktop #itemDetailPage .btnPlay .detailButton-content::after,
+html[lang^="es"].layout-tv #itemDetailPage .btnPlay .detailButton-content::after {
+    content: "Reproducir";
+}
+
+html[lang^="es"].layout-desktop #itemDetailPage:has(.btnReplay:not(.hide)) .btnPlay .detailButton-content::after,
+html[lang^="es"].layout-tv #itemDetailPage:has(.btnReplay:not(.hide)) .btnPlay .detailButton-content::after {
+    content: "Reanudar";
+}
+
+html[lang^="de"].layout-desktop #itemDetailPage .btnPlay .detailButton-content::after,
+html[lang^="de"].layout-tv #itemDetailPage .btnPlay .detailButton-content::after {
+    content: "Abspielen";
+}
+
+html[lang^="de"].layout-desktop #itemDetailPage:has(.btnReplay:not(.hide)) .btnPlay .detailButton-content::after,
+html[lang^="de"].layout-tv #itemDetailPage:has(.btnReplay:not(.hide)) .btnPlay .detailButton-content::after {
+    content: "Fortsetzen";
+}
+
+@media (min-width: 1000px) {
+
+    /* Sharp backdrop, darkened on the left and at the bottom for legibility */
+    .layout-desktop:has(#itemDetailPage:not(.hide)) .backdropContainer .backdropImage {
+        filter: none !important;
+        background-position: center 20% !important;
+        background-size: cover !important;
+    }
+
+    .layout-desktop:has(#itemDetailPage:not(.hide)) .backgroundContainer.withBackdrop {
+        background:
+            linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0, transparent 16%),
+            linear-gradient(90deg, rgba(var(--abyss-page-bg), 0.96) 0, rgba(var(--abyss-page-bg), 0.84) 26%, rgba(var(--abyss-page-bg), 0.42) 46%, transparent 64%),
+            linear-gradient(0deg, rgb(var(--abyss-page-bg)) 0, rgba(var(--abyss-page-bg), 0.6) 14%, transparent 42%) !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
+
+    /* No poster column */
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage .detailImageContainer {
+        display: none !important;
+    }
+
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage #itemBackdrop {
+        height: max(70px, calc(86vh - 590px)) !important;
+        background: none !important;
+    }
+
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage .detailLogo {
+        position: static !important;
+        margin: 0 0 1.2em 4vw !important;
+        width: 32vw !important;
+        max-width: 560px;
+        height: clamp(110px, 16vh, 170px) !important;
+        background-position: left bottom !important;
+        background-size: contain !important;
+    }
+
+    /* The logo already names the film or the series; season and episode titles stay */
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage:has(.detailLogo:not(.hide)) .nameContainer > h1 {
+        display: none !important;
+    }
+
+    /* Flatten the wrappers so every block can be reordered in one column */
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage .detailPageWrapperContainer {
+        display: flex !important;
+        flex-direction: column !important;
+        background: none !important;
+    }
+
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage .detailPagePrimaryContainer,
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage .detailRibbon,
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage .detailPagePrimaryContent,
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage .detailSection,
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage .detailSectionContent {
+        display: contents !important;
+    }
+
+    /* Safety net: a block this section does not know (other item types) goes
+       between the sections and the details, on the solid background, instead
+       of landing above the facts with the default order of 0. :where() keeps
+       this below the specificity of the rules that follow. */
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage :where(.detailPagePrimaryContainer, .detailRibbon, .detailPagePrimaryContent, .detailSection, .detailSectionContent) > * {
+        order: 65;
+    }
+
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage :where(.detailPagePrimaryContainer, .detailRibbon, .detailPagePrimaryContent, .detailSection, .detailSectionContent) > :where(:not(.detailImageContainer, .infoWrapper, .tagline, .overview, .overview-controls, .mainDetailButtons)) {
+        background: rgb(var(--abyss-page-bg));
+        padding-left: 4vw;
+        padding-right: 4vw;
+        box-sizing: border-box;
+        width: 100%;
+    }
+
+    /* 1. Top of the page: facts, overview, buttons */
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage .infoWrapper {
+        order: 10;
+        margin: 0 0 0.9em 4vw !important;
+        max-width: 46vw;
+        padding: 0 !important;
+    }
+
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage .itemMiscInfo-primary {
+        font-size: 1.05em;
+    }
+
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage .tagline {
+        order: 20;
+        margin: 0 0 0.5em 4vw !important;
+        max-width: 44vw;
+        font-size: 1.15em;
+        font-style: italic;
+        white-space: normal !important;
+        overflow: visible !important;
+    }
+
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage .overview {
+        order: 30;
+        margin: 0 0 1.4em 4vw !important;
+        max-width: 44vw;
+        font-size: 1.08em;
+        line-height: 1.5;
+        text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
+    }
+
+    /* Four lines until "Show more" is used (Jellyfin removes the class) */
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage .overview.detail-clamp-text {
+        display: -webkit-box !important;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 4 !important;
+        overflow: hidden;
+    }
+
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage .overview-controls {
+        order: 31;
+        margin: -1.1em 0 1em 4vw !important;
+        max-width: 44vw;
+        display: flex;
+        justify-content: flex-start !important;
+        text-align: left !important;
+    }
+
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage .overview-controls:not(:has(.overview-expand:not(.hide))) {
+        display: none;
+    }
+
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage .mainDetailButtons {
+        order: 40;
+        margin: 0 0 0 4vw !important;
+        padding: 0 !important;
+        justify-content: flex-start !important;
+        align-items: center;
+        gap: 0.5em;
+        max-width: 60vw;
+        /* the theme enlarges these buttons on smaller screens; keep one size */
+        font-size: 120% !important;
+    }
+
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage .mainDetailButtons .btnPlay {
+        padding: 0.85em 2.4em !important;
+        font-size: 1.18em !important;
+        font-weight: 600;
+        margin-right: 0.8em !important;
+    }
+
+    /* Fade from the backdrop into the rest of the page */
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage .detailPageWrapperContainer::before {
+        content: "";
+        order: 45;
+        flex: none;
+        height: 110px;
+        background: linear-gradient(180deg, transparent, rgb(var(--abyss-page-bg)));
+    }
+
+    /* 2. Everything else, on a solid background */
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage .nextUpSection,
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage #listChildrenCollapsible,
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage .collectionItems,
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage .programGuideSection,
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage #seriesTimerScheduleSection,
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage .detailPageSecondaryContainer,
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage .trackSelections,
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage .recordingFields,
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage #seriesAirTime,
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage .itemGenres,
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage .itemTags,
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage .itemExternalLinks,
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage .itemDetailsGroup,
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage #itemBirthday,
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage #itemBirthLocation,
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage #itemDeathDate,
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage .seriesRecordingEditor {
+        background: rgb(var(--abyss-page-bg)) !important;
+        margin: 0 !important;
+        padding-left: 4vw !important;
+        padding-right: 4vw !important;
+        max-width: none !important;
+        box-sizing: border-box;
+        width: 100%;
+    }
+
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage .nextUpSection {
+        order: 50;
+    }
+
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage #listChildrenCollapsible {
+        order: 51;
+    }
+
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage .collectionItems {
+        order: 52;
+    }
+
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage .programGuideSection,
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage #seriesTimerScheduleSection {
+        order: 53;
+    }
+
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage .detailPageSecondaryContainer {
+        order: 60;
+        padding-bottom: 1em !important;
+    }
+
+    /* 3. Technical details, at the bottom */
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage .detailPageWrapperContainer:has(.trackSelections:not(.hide), .itemTags:not(.hide), .itemExternalLinks:not(.hide))::after {
+        content: "Details";
+        order: 70;
+        background: rgb(var(--abyss-page-bg));
+        padding: 1.2em 4vw 0.6em;
+        font-size: 1.5em;
+        font-weight: 500;
+    }
+
+    html[lang^="fr"].layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage .detailPageWrapperContainer:has(.trackSelections:not(.hide), .itemTags:not(.hide), .itemExternalLinks:not(.hide))::after {
+        content: "Détails";
+    }
+
+    html[lang^="es"].layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage .detailPageWrapperContainer:has(.trackSelections:not(.hide), .itemTags:not(.hide), .itemExternalLinks:not(.hide))::after {
+        content: "Detalles";
+    }
+
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage .trackSelections {
+        order: 71;
+        padding-bottom: 1em !important;
+    }
+
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage .trackSelections > * {
+        max-width: 760px;
+    }
+
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage .recordingFields,
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage .seriesRecordingEditor {
+        order: 72;
+    }
+
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage #seriesAirTime,
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage .itemGenres,
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage #itemBirthday,
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage #itemBirthLocation,
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage #itemDeathDate {
+        order: 73;
+        padding-bottom: 0.6em !important;
+    }
+
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage .itemTags {
+        order: 74;
+        padding-bottom: 0.6em !important;
+        color: rgba(255, 255, 255, 0.7);
+    }
+
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage .itemExternalLinks {
+        order: 75;
+        padding-bottom: 1em !important;
+    }
+
+    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage .itemDetailsGroup {
+        order: 76;
+        padding-bottom: 5em !important;
+    }
+}
