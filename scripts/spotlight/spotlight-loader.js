@@ -908,3 +908,132 @@
   });
   if (currentPage()) refresh(0, currentPage());
 })();
+// Quality badges on the detail page: 4K, Dolby Vision / HDR10+ / HDR, then Dolby Atmos
+// or 7.1 / 5.1. They describe the version selected on the page; on a series, the episode
+// its play button starts (next up, or the first one). They sit in their own element
+// under the facts, because Jellyfin rewrites the facts line. abyss.css styles them;
+// without the theme this script does nothing.
+(function () {
+  "use strict";
+
+  var MARKER = "--abyss-quality";
+  var TYPES = ["Movie", "Episode", "Series", "Video", "MusicVideo"];
+  var run = 0;
+  var shownItem = null; // { page, id, sources } behind the badges on screen
+
+  function currentId() {
+    var match = /[?&]id=([0-9a-f]{32})/i.exec(location.hash);
+    return match ? match[1].toLowerCase() : null;
+  }
+
+  function clear(page) {
+    Array.prototype.forEach.call(page.querySelectorAll(".abyss-quality"), function (old) {
+      old.remove();
+    });
+  }
+
+  function labels(source) {
+    var streams = (source && source.MediaStreams) || [];
+    var video = streams.filter(function (s) { return s.Type === "Video"; })[0];
+    var audio = streams.filter(function (s) { return s.Type === "Audio"; });
+    var out = [];
+
+    if (video) {
+      // Same limits as Jellyfin's own "4K" label
+      if (video.Width >= 3800 || video.Height >= 2000) out.push("4K");
+      var range = video.VideoRangeType || "";
+      if (/^DOVI/.test(range) && range !== "DOVIInvalid") out.push("Dolby Vision");
+      else if (range === "HDR10Plus") out.push("HDR10+");
+      else if (video.VideoRange === "HDR") out.push("HDR");
+    }
+
+    var channels = audio.reduce(function (max, s) { return Math.max(max, s.Channels || 0); }, 0);
+    if (audio.some(function (s) { return /atmos/i.test(s.Profile || ""); })) out.push("Dolby Atmos");
+    else if (channels >= 8) out.push("7.1");
+    else if (channels >= 6) out.push("5.1");
+    return out;
+  }
+
+  function render(page, id, sources) {
+    clear(page);
+    shownItem = { page: page, id: id, sources: sources };
+    var facts = page.querySelector(".itemMiscInfo-primary");
+    if (!facts || !sources.length) return;
+
+    var select = page.querySelector(".selectSource");
+    var source = sources.filter(function (s) { return select && s.Id === select.value; })[0] || sources[0];
+    var list = labels(source);
+    if (!list.length) return;
+
+    var row = document.createElement("div");
+    row.className = "abyss-quality";
+    list.forEach(function (label) {
+      var badge = document.createElement("span");
+      badge.textContent = label;
+      row.appendChild(badge);
+    });
+    facts.parentNode.insertBefore(row, facts.nextSibling);
+  }
+
+  // The episode the play button of a series starts
+  function seriesEpisode(api, userId, seriesId) {
+    return api.getNextUpEpisodes({ SeriesId: seriesId, UserId: userId, Limit: 1, Fields: "MediaSources" }).then(function (next) {
+      if (next.Items && next.Items.length) return next.Items[0];
+      return api.getItems(userId, {
+        ParentId: seriesId,
+        Recursive: true,
+        IncludeItemTypes: "Episode",
+        IsMissing: false,
+        SortBy: "ParentIndexNumber,IndexNumber",
+        Limit: 1,
+        Fields: "MediaSources",
+      }).then(function (all) { return (all.Items || [])[0]; });
+    });
+  }
+
+  function refresh(attempt, page) {
+    var id = currentId();
+    var api = window.ApiClient;
+    var token = ++run;
+    if (!shownItem || shownItem.page !== page || shownItem.id !== id) clear(page);
+    if (!id || !api) return;
+
+    // The theme may still be loading on a direct visit: wait for its marker a little.
+    if (getComputedStyle(page).getPropertyValue(MARKER).trim() !== "1") {
+      clear(page);
+      if (attempt < 10) {
+        setTimeout(function () {
+          if (token === run) refresh(attempt + 1, page);
+        }, 500);
+      }
+      return;
+    }
+
+    var userId = api.getCurrentUserId();
+    api.getItem(userId, id).then(function (item) {
+      if (!item || TYPES.indexOf(item.Type) === -1) return null;
+      return item.Type === "Series" ? seriesEpisode(api, userId, id) : item;
+    }).then(function (item) {
+      if (token !== run || !page.isConnected || currentId() !== id) return;
+      render(page, id, (item && item.MediaSources) || []);
+    }).catch(function () {
+      if (token === run) clear(page);
+    });
+  }
+
+  document.addEventListener("viewshow", function (event) {
+    if (event.target && event.target.id === "itemDetailPage") refresh(0, event.target);
+  });
+
+  // Another version chosen in the details
+  document.addEventListener("change", function (event) {
+    var target = event.target;
+    if (!shownItem || !target || !target.classList || !target.classList.contains("selectSource")) return;
+    if (shownItem.page.contains(target) && shownItem.id === currentId()) {
+      render(shownItem.page, shownItem.id, shownItem.sources);
+    }
+  });
+
+  var open = document.querySelector("#itemDetailPage:not(.hide)");
+  if (open) refresh(0, open);
+})();

@@ -3713,3 +3713,184 @@ html[lang^="de"].layout-tv #itemDetailPage:has(.btnReplay:not(.hide)) .btnPlay .
         color: rgba(255, 255, 255, 0.62);
     }
 }
+
+/* ==========================================================================
+   Detail page, finishing touches (every layout): round cast portraits,
+   similar titles as a grid, quality badges under the facts. The badges are
+   added by the last block of scripts/spotlight/spotlight-loader.js, which
+   waits for the marker below; both must come from the same version.
+   ========================================================================== */
+
+:is(.layout-desktop, .layout-tv, .layout-mobile) #itemDetailPage {
+    --abyss-quality: 1;
+}
+
+/* Cast and guest stars: round portraits, still one scrolling row */
+#itemDetailPage :is(#castContent, #guestCastContent) {
+    --abyss-portrait: clamp(104px, 7.4vw, 150px);
+}
+
+.layout-tv #itemDetailPage :is(#castContent, #guestCastContent) {
+    --abyss-portrait: clamp(120px, 8.6vw, 176px);
+}
+
+#itemDetailPage :is(#castContent, #guestCastContent) .card.personCard {
+    width: calc(var(--abyss-portrait) + 22px) !important;
+    padding: 0 !important;
+}
+
+#itemDetailPage :is(#castContent, #guestCastContent) .personCard .cardBox {
+    margin: 6px 22px 6px 0 !important;
+}
+
+#itemDetailPage :is(#castContent, #guestCastContent) .personCard .cardScalable {
+    width: var(--abyss-portrait) !important;
+    height: var(--abyss-portrait) !important;
+    border: 0 !important;
+    border-radius: 50% !important;
+    overflow: hidden;
+}
+
+#itemDetailPage :is(#castContent, #guestCastContent) .personCard :is(.cardPadder, .cardImageContainer, .cardOverlayContainer) {
+    border: 0 !important;
+    border-radius: 50% !important;
+}
+
+#itemDetailPage :is(#castContent, #guestCastContent) .personCard .cardPadder {
+    height: 100%;
+    padding: 0 !important;
+}
+
+/* The photos are portraits: keep the face rather than the middle */
+#itemDetailPage :is(#castContent, #guestCastContent) .personCard .cardImageContainer {
+    background-size: cover !important;
+    background-position: center 18% !important;
+}
+
+/* The corner button would be cut by the circle; right click and long press
+   still open the menu */
+#itemDetailPage :is(#castContent, #guestCastContent) .personCard .cardOverlayButton-br {
+    display: none !important;
+}
+
+#itemDetailPage :is(#castContent, #guestCastContent) .personCard .cardText {
+    padding: 0 !important;
+    text-align: center !important;
+}
+
+#itemDetailPage :is(#castContent, #guestCastContent) .personCard .cardText-first {
+    padding-top: 0.6em !important;
+    font-weight: 500;
+}
+
+/* TV: ring on the selected portrait, drawn inside the circle, and room on
+   the left so the first one is not cut when it grows */
+.layout-tv #itemDetailPage :is(#castContent, #guestCastContent) .personCard .cardBox {
+    margin: 6px 11px !important;
+}
+
+.layout-tv #itemDetailPage :is(#castContent, #guestCastContent) .personCard:focus .cardScalable::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 5px #fff;
+    pointer-events: none;
+}
+
+/* Similar titles: a grid instead of a scrolling row. Jellyfin returns up to
+   12 of them, so 6, 4 or 3 columns leave no half-empty row. */
+#itemDetailPage #similarCollapsible .emby-scrollbuttons {
+    display: none !important;
+}
+
+/* Nothing scrolls sideways here: let the selected poster grow freely */
+#itemDetailPage #similarCollapsible,
+#itemDetailPage #similarCollapsible .emby-scroller {
+    overflow: visible !important;
+}
+
+#itemDetailPage #similarCollapsible .emby-scroller {
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+#itemDetailPage #similarCollapsible .similarContent {
+    display: grid !important;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 1.1em 1em;
+    width: 100% !important;
+    box-sizing: border-box;
+    padding: 0 !important;
+    /* the row scroller moves its content with a transform */
+    transform: none !important;
+    white-space: normal !important;
+}
+
+#itemDetailPage #similarCollapsible .similarContent .card {
+    width: auto !important;
+    min-width: 0;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+#itemDetailPage #similarCollapsible .similarContent .cardBox {
+    margin: 0 !important;
+}
+
+/* Quality badges: 4K, Dolby Vision or HDR, Dolby Atmos or channels */
+#itemDetailPage .abyss-quality {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4em;
+    margin: 0 0 0.6em;
+}
+
+#itemDetailPage .abyss-quality > span {
+    padding: 0.35em 0.65em;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+    font-size: 0.8em;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+    #itemDetailPage #similarCollapsible .similarContent {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    #itemDetailPage :is(#castContent, #guestCastContent) {
+        --abyss-portrait: 23vw;
+    }
+
+    #itemDetailPage #similarCollapsible .similarContent {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.8em 0.7em;
+    }
+}
+
+@media (max-width: 760px) and (orientation: portrait) {
+    .layout-mobile #itemDetailPage:has(> #itemBackdrop:is(.lazy-hidden, .lazy-image-fadein-fast, [style*="background-image"])) .abyss-quality {
+        justify-content: center;
+    }
+}
+
+@media (min-width: 1000px) {
+
+    /* The badges add a line: take it from the space above the logo */
+    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage:has(.abyss-quality) #itemBackdrop {
+        height: max(70px, calc(86vh - 620px)) !important;
+    }
+
+    .layout-tv:has(.backgroundContainer.withBackdrop) #itemDetailPage:has(.abyss-quality) #itemBackdrop {
+        height: max(70px, calc(86vh - 632px)) !important;
+    }
+}
