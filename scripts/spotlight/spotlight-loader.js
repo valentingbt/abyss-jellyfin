@@ -1037,3 +1037,81 @@
   var open = document.querySelector("#itemDetailPage:not(.hide)");
   if (open) refresh(0, open);
 })();
+// Details spread over the detail page: the director (or the creator) and the genres are
+// copied under the overview, the remaining credits, the tags and the links are grouped in
+// an "About" block. Jellyfin finds and refills these elements anywhere in the page, so they
+// are moved once; the credits are copied, because React draws them. abyss.css places and
+// styles everything; without the theme this script does nothing.
+(function () {
+  "use strict";
+
+  var MARKER = "--abyss-about";
+  var TITLES = { fr: "À propos", en: "About", es: "Acerca de", de: "Über diesen Titel" };
+  // Jellyfin always writes six slots: author, creator, director, writer, studio, genre
+  var CREATOR = 1, DIRECTOR = 2, GENRE = 5, SLOTS = 6;
+
+  function el(tag, className) {
+    var node = document.createElement(tag);
+    node.className = className;
+    return node;
+  }
+
+  function copyKeyLines(group, key) {
+    var slots = group.children;
+    var lines = [];
+    if (slots.length === SLOTS) {
+      var maker = slots[DIRECTOR].firstElementChild ? slots[DIRECTOR] : slots[CREATOR];
+      lines = [maker, slots[GENRE]].filter(function (slot) { return slot.firstElementChild; });
+    }
+    Array.prototype.forEach.call(slots, function (slot) {
+      slot.classList.toggle("abyss-copied", lines.indexOf(slot) !== -1);
+    });
+    key.replaceChildren.apply(key, lines.map(function (slot) {
+      return slot.firstElementChild.cloneNode(true);
+    }));
+  }
+
+  function build(page) {
+    var group = page.querySelector(".itemDetailsGroup");
+    var overview = page.querySelector(".overview-controls") || page.querySelector(".overview");
+    if (!group || !overview) return;
+
+    var key = el("div", "abyss-key");
+    overview.parentNode.insertBefore(key, overview.nextSibling);
+
+    var about = el("div", "abyss-about");
+    var title = el("h2", "abyss-about-title");
+    var cards = el("div", "abyss-about-cards");
+    var facts = el("section", "abyss-about-facts");
+    var links = el("section", "abyss-about-links");
+    title.textContent = TITLES[(document.documentElement.lang || "en").slice(0, 2)] || TITLES.en;
+    group.parentNode.insertBefore(about, group);
+    [["#seriesAirTime", facts], [".itemDetailsGroup", facts], [".itemTags", links], [".itemExternalLinks", links]].forEach(function (move) {
+      var node = page.querySelector(move[0]);
+      if (node) move[1].appendChild(node);
+    });
+    cards.append(facts, links);
+    about.append(title, cards);
+
+    // Jellyfin empties and redraws the credits for each item shown on this page
+    new MutationObserver(function () { copyKeyLines(group, key); })
+      .observe(group, { childList: true, subtree: true, characterData: true });
+    copyKeyLines(group, key);
+  }
+
+  function refresh(attempt, page) {
+    if (page.querySelector(".abyss-about")) return;
+    if (getComputedStyle(page).getPropertyValue(MARKER).trim() === "1") build(page);
+    // The theme may still be loading on a direct visit: wait for its marker a little.
+    else if (attempt < 10 && page.isConnected) {
+      setTimeout(function () { refresh(attempt + 1, page); }, 500);
+    }
+  }
+
+  document.addEventListener("viewshow", function (event) {
+    if (event.target && event.target.id === "itemDetailPage") refresh(0, event.target);
+  });
+
+  var open = document.querySelector("#itemDetailPage:not(.hide)");
+  if (open) refresh(0, open);
+})();
