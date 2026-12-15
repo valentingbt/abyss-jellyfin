@@ -129,8 +129,8 @@
 .cardImageContainer .cardIndicators~.genre-overlay-container {
     margin-top: clamp(24px, 7vw, 38px);
 }
-/* "4K" badge on posters (Jellyfin Enhanced quality tags): a glass pill at the
-   top left of the image, at the same place on films and series (on the right
+/* "4K" badge on posters (Jellyfin Enhanced quality tags): a borderless glass pill at
+   the top left of the image, at the same place on films and series (on the right
    it ends up under the episode count). */
 .card .je-tag-slot:has(> .quality-overlay-container) {
     position: static !important;
@@ -145,10 +145,10 @@
 }
 
 .card .quality-overlay-container .quality-overlay-label[data-quality="4K"] {
-    padding: 4px 7px !important;
-    border: 1.5px solid rgba(255, 255, 255, 0.85) !important;
+    padding: 5px 8px !important;
+    border: 0 !important;
     border-radius: 5px !important;
-    background: rgba(0, 0, 0, 0.55) !important;
+    background: rgba(0, 0, 0, 0.6) !important;
     -webkit-backdrop-filter: blur(6px);
     backdrop-filter: blur(6px);
     box-shadow: none !important;
@@ -165,7 +165,6 @@
 }
 
 .layout-mobile .card .quality-overlay-container .quality-overlay-label[data-quality="4K"] {
-    padding: 3px 5px !important;
-    border-width: 1px !important;
+    padding: 4px 6px !important;
     font-size: 10px !important;
 }
