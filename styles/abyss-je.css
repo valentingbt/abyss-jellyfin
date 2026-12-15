@@ -130,15 +130,15 @@
     margin-top: clamp(24px, 7vw, 38px);
 }
 /* "4K" badge on posters (Jellyfin Enhanced quality tags): a borderless glass pill at
-   the top left of the image, at the same place on films and series (on the right
-   it ends up under the episode count). */
+   the bottom left of the image. The top corners are taken: episode count on the
+   right, and some servers print a notice on the poster itself on the left. */
 .card .je-tag-slot:has(> .quality-overlay-container) {
     position: static !important;
 }
 
 .card .quality-overlay-container {
     position: absolute !important;
-    inset: 9px auto auto 9px !important;
+    inset: auto auto 9px 9px !important;
     margin: 0 !important;
     transform: none !important;
     max-width: none !important;
@@ -161,7 +161,16 @@
 }
 
 .layout-mobile .card .quality-overlay-container {
-    inset: 6px auto auto 6px !important;
+    inset: auto auto 6px 6px !important;
+}
+
+/* Started items: sit above the progress bar */
+.card:has(.itemProgressBar) .quality-overlay-container {
+    bottom: 28px !important;
+}
+
+.layout-tv .card:has(.itemProgressBar) .quality-overlay-container {
+    bottom: 34px !important;
 }
 
 .layout-mobile .card .quality-overlay-container .quality-overlay-label[data-quality="4K"] {
