@@ -3030,6 +3030,15 @@ html[lang^="de"].layout-tv #itemDetailPage:has(.btnReplay:not(.hide)) .btnPlay .
     visibility: hidden;
 }
 
+/* Whether the item has a backdrop comes from spotlight-loader.js (.abyss-details-image), known
+   before Jellyfin fills the page; without the script, from Jellyfin once the image has loaded.
+   Until then, and while the page is still empty, its content stays out of sight so that one
+   layout never flashes before the other. Opacity keeps the focus working on TV. */
+.abyss-details-pending #itemDetailPage > :is(.detailLogo, .detailPageWrapperContainer),
+#itemDetailPage:has(.nameContainer:empty) > :is(.detailLogo, .detailPageWrapperContainer) {
+    opacity: 0;
+}
+
 @media (min-width: 1000px) {
 
     /* Sharp backdrop, darkened on the left and at the bottom for legibility */
@@ -3049,16 +3058,16 @@ html[lang^="de"].layout-tv #itemDetailPage:has(.btnReplay:not(.hide)) .btnPlay .
     }
 
     /* No poster column */
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .detailImageContainer {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .detailImageContainer {
         display: none !important;
     }
 
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage #itemBackdrop {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage #itemBackdrop {
         height: max(70px, calc(86vh - 590px)) !important;
         background: none !important;
     }
 
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .detailLogo {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .detailLogo {
         position: static !important;
         margin: 0 0 1.2em 4vw !important;
         width: 32vw !important;
@@ -3069,22 +3078,22 @@ html[lang^="de"].layout-tv #itemDetailPage:has(.btnReplay:not(.hide)) .btnPlay .
     }
 
     /* The logo already names the film or the series; season and episode titles stay */
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage:has(.detailLogo:not(.hide)) .nameContainer > h1 {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage:has(.detailLogo:not(.hide)) .nameContainer > h1 {
         display: none !important;
     }
 
     /* Flatten the wrappers so every block can be reordered in one column */
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .detailPageWrapperContainer {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .detailPageWrapperContainer {
         display: flex !important;
         flex-direction: column !important;
         background: none !important;
     }
 
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .detailPagePrimaryContainer,
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .detailRibbon,
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .detailPagePrimaryContent,
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .detailSection,
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .detailSectionContent {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .detailPagePrimaryContainer,
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .detailRibbon,
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .detailPagePrimaryContent,
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .detailSection,
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .detailSectionContent {
         display: contents !important;
     }
 
@@ -3092,11 +3101,11 @@ html[lang^="de"].layout-tv #itemDetailPage:has(.btnReplay:not(.hide)) .btnPlay .
        between the sections and the details, on the solid background, instead
        of landing above the facts with the default order of 0. :where() keeps
        this below the specificity of the rules that follow. */
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage :where(.detailPagePrimaryContainer, .detailRibbon, .detailPagePrimaryContent, .detailSection, .detailSectionContent) > * {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage :where(.detailPagePrimaryContainer, .detailRibbon, .detailPagePrimaryContent, .detailSection, .detailSectionContent) > * {
         order: 65;
     }
 
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage :where(.detailPagePrimaryContainer, .detailRibbon, .detailPagePrimaryContent, .detailSection, .detailSectionContent) > :where(:not(.detailImageContainer, .infoWrapper, .tagline, .overview, .overview-controls, .mainDetailButtons)) {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage :where(.detailPagePrimaryContainer, .detailRibbon, .detailPagePrimaryContent, .detailSection, .detailSectionContent) > :where(:not(.detailImageContainer, .infoWrapper, .tagline, .overview, .overview-controls, .mainDetailButtons)) {
         background: rgb(var(--abyss-page-bg));
         padding-left: 4vw;
         padding-right: 4vw;
@@ -3105,18 +3114,18 @@ html[lang^="de"].layout-tv #itemDetailPage:has(.btnReplay:not(.hide)) .btnPlay .
     }
 
     /* 1. Top of the page: facts, overview, buttons */
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .infoWrapper {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .infoWrapper {
         order: 10;
         margin: 0 0 0.9em 4vw !important;
         max-width: 46vw;
         padding: 0 !important;
     }
 
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .itemMiscInfo-primary {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .itemMiscInfo-primary {
         font-size: 1.05em;
     }
 
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .tagline {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .tagline {
         order: 20;
         margin: 0 0 0.5em 4vw !important;
         max-width: 44vw;
@@ -3126,7 +3135,7 @@ html[lang^="de"].layout-tv #itemDetailPage:has(.btnReplay:not(.hide)) .btnPlay .
         overflow: visible !important;
     }
 
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .overview {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .overview {
         order: 30;
         margin: 0 0 1.4em 4vw !important;
         max-width: 44vw;
@@ -3136,14 +3145,14 @@ html[lang^="de"].layout-tv #itemDetailPage:has(.btnReplay:not(.hide)) .btnPlay .
     }
 
     /* Four lines until "Show more" is used (Jellyfin removes the class) */
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .overview.detail-clamp-text {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .overview.detail-clamp-text {
         display: -webkit-box !important;
         -webkit-box-orient: vertical;
         -webkit-line-clamp: 4 !important;
         overflow: hidden;
     }
 
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .overview-controls {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .overview-controls {
         order: 31;
         margin: -1.1em 0 1em 4vw !important;
         max-width: 44vw;
@@ -3152,11 +3161,11 @@ html[lang^="de"].layout-tv #itemDetailPage:has(.btnReplay:not(.hide)) .btnPlay .
         text-align: left !important;
     }
 
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .overview-controls:not(:has(.overview-expand:not(.hide))) {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .overview-controls:not(:has(.overview-expand:not(.hide))) {
         display: none;
     }
 
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .mainDetailButtons {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .mainDetailButtons {
         order: 40;
         margin: 0 0 0 4vw !important;
         padding: 0 !important;
@@ -3168,7 +3177,7 @@ html[lang^="de"].layout-tv #itemDetailPage:has(.btnReplay:not(.hide)) .btnPlay .
         font-size: 120% !important;
     }
 
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .mainDetailButtons .btnPlay {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .mainDetailButtons .btnPlay {
         padding: 0.85em 2.4em !important;
         font-size: 1.18em !important;
         font-weight: 600;
@@ -3176,7 +3185,7 @@ html[lang^="de"].layout-tv #itemDetailPage:has(.btnReplay:not(.hide)) .btnPlay .
     }
 
     /* Fade from the backdrop into the rest of the page */
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .detailPageWrapperContainer::before {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .detailPageWrapperContainer::before {
         content: "";
         order: 45;
         flex: none;
@@ -3185,22 +3194,22 @@ html[lang^="de"].layout-tv #itemDetailPage:has(.btnReplay:not(.hide)) .btnPlay .
     }
 
     /* 2. Everything else, on a solid background */
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .nextUpSection,
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage #listChildrenCollapsible,
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .collectionItems,
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .programGuideSection,
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage #seriesTimerScheduleSection,
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .detailPageSecondaryContainer,
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .recordingFields,
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage #seriesAirTime,
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .itemGenres,
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .itemTags,
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .itemExternalLinks,
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .itemDetailsGroup,
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage #itemBirthday,
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage #itemBirthLocation,
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage #itemDeathDate,
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .seriesRecordingEditor {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .nextUpSection,
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage #listChildrenCollapsible,
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .collectionItems,
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .programGuideSection,
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage #seriesTimerScheduleSection,
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .detailPageSecondaryContainer,
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .recordingFields,
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage #seriesAirTime,
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .itemGenres,
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .itemTags,
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .itemExternalLinks,
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .itemDetailsGroup,
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage #itemBirthday,
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage #itemBirthLocation,
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage #itemDeathDate,
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .seriesRecordingEditor {
         background: rgb(var(--abyss-page-bg)) !important;
         margin: 0 !important;
         padding-left: 4vw !important;
@@ -3210,30 +3219,30 @@ html[lang^="de"].layout-tv #itemDetailPage:has(.btnReplay:not(.hide)) .btnPlay .
         width: 100%;
     }
 
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .nextUpSection {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .nextUpSection {
         order: 50;
     }
 
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage #listChildrenCollapsible {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage #listChildrenCollapsible {
         order: 51;
     }
 
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .collectionItems {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .collectionItems {
         order: 52;
     }
 
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .programGuideSection,
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage #seriesTimerScheduleSection {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .programGuideSection,
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage #seriesTimerScheduleSection {
         order: 53;
     }
 
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .detailPageSecondaryContainer {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .detailPageSecondaryContainer {
         order: 60;
         padding-bottom: 1em !important;
     }
 
     /* 3. Technical details, at the bottom */
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .detailPageWrapperContainer:has(.itemTags:not(.hide), .itemExternalLinks:not(.hide))::after {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .detailPageWrapperContainer:has(.itemTags:not(.hide), .itemExternalLinks:not(.hide))::after {
         content: "Details";
         order: 70;
         background: rgb(var(--abyss-page-bg));
@@ -3242,40 +3251,40 @@ html[lang^="de"].layout-tv #itemDetailPage:has(.btnReplay:not(.hide)) .btnPlay .
         font-weight: 500;
     }
 
-    html[lang^="fr"]:is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .detailPageWrapperContainer:has(.itemTags:not(.hide), .itemExternalLinks:not(.hide))::after {
+    html[lang^="fr"]:is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .detailPageWrapperContainer:has(.itemTags:not(.hide), .itemExternalLinks:not(.hide))::after {
         content: "Détails";
     }
 
-    html[lang^="es"]:is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .detailPageWrapperContainer:has(.itemTags:not(.hide), .itemExternalLinks:not(.hide))::after {
+    html[lang^="es"]:is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .detailPageWrapperContainer:has(.itemTags:not(.hide), .itemExternalLinks:not(.hide))::after {
         content: "Detalles";
     }
 
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .recordingFields,
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .seriesRecordingEditor {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .recordingFields,
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .seriesRecordingEditor {
         order: 72;
     }
 
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage #seriesAirTime,
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .itemGenres,
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage #itemBirthday,
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage #itemBirthLocation,
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage #itemDeathDate {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage #seriesAirTime,
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .itemGenres,
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage #itemBirthday,
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage #itemBirthLocation,
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage #itemDeathDate {
         order: 73;
         padding-bottom: 0.6em !important;
     }
 
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .itemTags {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .itemTags {
         order: 74;
         padding-bottom: 0.6em !important;
         color: rgba(255, 255, 255, 0.7);
     }
 
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .itemExternalLinks {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .itemExternalLinks {
         order: 75;
         padding-bottom: 1em !important;
     }
 
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .itemDetailsGroup {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .itemDetailsGroup {
         order: 76;
         padding-bottom: 5em !important;
     }
@@ -3911,7 +3920,7 @@ html[lang^="de"].layout-tv #itemDetailPage:has(.btnReplay:not(.hide)) .btnPlay .
 }
 
 @media (min-width: 1000px) {
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .abyss-key {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .abyss-key {
         order: 34;
         width: auto;
         max-width: 44vw;
@@ -3921,7 +3930,7 @@ html[lang^="de"].layout-tv #itemDetailPage:has(.btnReplay:not(.hide)) .btnPlay .
         text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
     }
 
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .trackSelections:not(.hide) {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .trackSelections:not(.hide) {
         order: 41;
         display: flex;
         flex-wrap: wrap;
@@ -3933,22 +3942,22 @@ html[lang^="de"].layout-tv #itemDetailPage:has(.btnReplay:not(.hide)) .btnPlay .
         background: none !important;
     }
 
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .trackSelections .trackSelectionFieldContainer:not(.hide) {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .trackSelections .trackSelectionFieldContainer:not(.hide) {
         flex: 0 1 24em;
     }
 
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .abyss-key:not(:empty) {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .abyss-key:not(:empty) {
         display: grid;
         gap: 0.25em;
     }
 
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .abyss-key .detailsGroupItem {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .abyss-key .detailsGroupItem {
         display: flex;
         margin: 0 !important;
         padding: 0 !important;
     }
 
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .abyss-key .label {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .abyss-key .label {
         flex: none;
         width: auto !important;
         min-width: 0 !important;
@@ -3958,12 +3967,12 @@ html[lang^="de"].layout-tv #itemDetailPage:has(.btnReplay:not(.hide)) .btnPlay .
     }
 
     /* Shown in .abyss-key instead */
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .abyss-about .abyss-copied {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .abyss-about .abyss-copied {
         display: none;
     }
 
     /* Version, audio and subtitles */
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .trackSelections .trackSelectionFieldContainer:not(.hide) {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .trackSelections .trackSelectionFieldContainer:not(.hide) {
         display: flex !important;
         align-items: center;
         position: relative;
@@ -3976,11 +3985,11 @@ html[lang^="de"].layout-tv #itemDetailPage:has(.btnReplay:not(.hide)) .btnPlay .
     }
 
     /* A single video track is already described by the quality badges */
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .trackSelections .selectVideoContainer:has(select:disabled) {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .trackSelections .selectVideoContainer:has(select:disabled) {
         display: none !important;
     }
 
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .trackSelections .selectLabel {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .trackSelections .selectLabel {
         flex: none;
         width: auto !important;
         min-width: 0 !important;
@@ -3990,7 +3999,7 @@ html[lang^="de"].layout-tv #itemDetailPage:has(.btnReplay:not(.hide)) .btnPlay .
         font-size: 1em !important;
     }
 
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .trackSelections select {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .trackSelections select {
         flex: 1;
         width: 100% !important;
         min-width: 0;
@@ -4006,7 +4015,7 @@ html[lang^="de"].layout-tv #itemDetailPage:has(.btnReplay:not(.hide)) .btnPlay .
     }
 
     /* The ring goes around the whole field, label included */
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .trackSelections select:focus {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .trackSelections select:focus {
         transform: none !important;
         outline: none !important;
         box-shadow: none !important;
@@ -4014,12 +4023,12 @@ html[lang^="de"].layout-tv #itemDetailPage:has(.btnReplay:not(.hide)) .btnPlay .
         -webkit-backdrop-filter: none !important;
     }
 
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .trackSelections select option {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .trackSelections select option {
         background: #202020;
         color: #fff;
     }
 
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .trackSelections .selectArrowContainer {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .trackSelections .selectArrowContainer {
         display: flex;
         align-items: center;
         position: absolute;
@@ -4028,45 +4037,45 @@ html[lang^="de"].layout-tv #itemDetailPage:has(.btnReplay:not(.hide)) .btnPlay .
         pointer-events: none;
     }
 
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .trackSelections select:disabled + .selectArrowContainer {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .trackSelections select:disabled + .selectArrowContainer {
         display: none;
     }
 
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .trackSelections .selectArrow {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .trackSelections .selectArrow {
         margin: 0 !important;
     }
 
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .trackSelections .trackSelectionFieldContainer:focus-within {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .trackSelections .trackSelectionFieldContainer:focus-within {
         box-shadow: 0 0 0 2px #fff;
     }
 
     /* "About" block: replaces the "Details" title and the stacked lines */
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage:has(.abyss-about) .detailPageWrapperContainer.detailPageWrapperContainer::after {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage:has(.abyss-about) .detailPageWrapperContainer.detailPageWrapperContainer::after {
         content: none !important;
     }
 
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .abyss-about {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .abyss-about {
         display: block;
         order: 80;
     }
 
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .abyss-about:not(:has(.itemDetailsGroup > :not(:empty, .abyss-copied), #seriesAirTime:not(.hide, :empty), .itemTags:not(.hide, :empty), .itemExternalLinks:not(.hide, :empty))) {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .abyss-about:not(:has(.itemDetailsGroup > :not(:empty, .abyss-copied), #seriesAirTime:not(.hide, :empty), .itemTags:not(.hide, :empty), .itemExternalLinks:not(.hide, :empty))) {
         display: none;
     }
 
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .abyss-about-title {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .abyss-about-title {
         display: block;
         margin: 0 0 0.7em;
         font-size: 1.5em;
         font-weight: 500;
     }
 
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .abyss-about-cards {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .abyss-about-cards {
         display: flex;
         gap: 1.1em;
     }
 
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .abyss-about-cards > section {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .abyss-about-cards > section {
         display: block;
         min-width: 0;
         box-sizing: border-box;
@@ -4075,12 +4084,12 @@ html[lang^="de"].layout-tv #itemDetailPage:has(.btnReplay:not(.hide)) .btnPlay .
         background: rgba(255, 255, 255, 0.06);
     }
 
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .abyss-about-cards > section:not(:has(.itemDetailsGroup > :not(:empty, .abyss-copied), #seriesAirTime:not(.hide, :empty), .itemTags:not(.hide, :empty), .itemExternalLinks:not(.hide, :empty))) {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .abyss-about-cards > section:not(:has(.itemDetailsGroup > :not(:empty, .abyss-copied), #seriesAirTime:not(.hide, :empty), .itemTags:not(.hide, :empty), .itemExternalLinks:not(.hide, :empty))) {
         display: none;
     }
 
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .abyss-about-cards #seriesAirTime,
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .abyss-about-cards :is(.itemDetailsGroup, .itemTags, .itemExternalLinks) {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .abyss-about-cards #seriesAirTime,
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .abyss-about-cards :is(.itemDetailsGroup, .itemTags, .itemExternalLinks) {
         order: 0;
         width: auto !important;
         margin: 0 !important;
@@ -4088,13 +4097,13 @@ html[lang^="de"].layout-tv #itemDetailPage:has(.btnReplay:not(.hide)) .btnPlay .
         background: none !important;
     }
 
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .abyss-about-cards .detailsGroupItem {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .abyss-about-cards .detailsGroupItem {
         display: block;
         margin: 0 !important;
         padding: 0 0 0.8em !important;
     }
 
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .abyss-about-cards .detailsGroupItem .label {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .abyss-about-cards .detailsGroupItem .label {
         width: auto !important;
         margin: 0 0 0.15em !important;
         color: rgba(255, 255, 255, 0.6) !important;
@@ -4103,17 +4112,17 @@ html[lang^="de"].layout-tv #itemDetailPage:has(.btnReplay:not(.hide)) .btnPlay .
 
     /* Tags and links are written as "label: a, b, c": hide the text between
        the links and show each one as a chip or a button */
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .abyss-about-cards :is(.itemTags, .itemExternalLinks):not(.hide) {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .abyss-about-cards :is(.itemTags, .itemExternalLinks):not(.hide) {
         display: block;
         font-size: 0 !important;
         line-height: 0;
     }
 
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .abyss-about-cards .itemTags:not(.hide) + .itemExternalLinks:not(.hide) {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .abyss-about-cards .itemTags:not(.hide) + .itemExternalLinks:not(.hide) {
         margin-top: 10px !important;
     }
 
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .abyss-about-cards :is(.itemTags, .itemExternalLinks) > a {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .abyss-about-cards :is(.itemTags, .itemExternalLinks) > a {
         display: inline-flex;
         align-items: center;
         vertical-align: top;
@@ -4128,7 +4137,7 @@ html[lang^="de"].layout-tv #itemDetailPage:has(.btnReplay:not(.hide)) .btnPlay .
         text-decoration: none;
     }
 
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .abyss-about-cards .itemExternalLinks > a {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .abyss-about-cards .itemExternalLinks > a {
         padding: 0.65em 1.1em !important;
         border-radius: 8px;
         background: rgba(255, 255, 255, 0.16);
@@ -4136,65 +4145,65 @@ html[lang^="de"].layout-tv #itemDetailPage:has(.btnReplay:not(.hide)) .btnPlay .
         font-weight: 600;
     }
 
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .abyss-about-cards :is(.itemTags, .itemExternalLinks) > a:is(:hover, :focus) {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .abyss-about-cards :is(.itemTags, .itemExternalLinks) > a:is(:hover, :focus) {
         background: #fff;
         color: #101010 !important;
     }
 
     /* Some titles carry thirty tags and more */
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .abyss-about-cards .itemTags > a:nth-of-type(n + 15) {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .abyss-about-cards .itemTags > a:nth-of-type(n + 15) {
         display: none;
     }
 
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .abyss-about {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .abyss-about {
         padding-top: 1.2em;
         padding-bottom: 5em;
     }
 
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .abyss-about-facts {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .abyss-about-facts {
         flex: 1 1 0;
     }
 
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage .abyss-about-links {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .abyss-about-links {
         flex: 1.5 1 0;
     }
 
     /* The space above the logo shrinks by the height of each extra line, so
        the next section still shows at the bottom of the screen */
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage {
         --abyss-badges: 0px;
         --abyss-key-lines: 0px;
         --abyss-tracks: 0px;
     }
 
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage:has(.abyss-quality) {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage:has(.abyss-quality) {
         --abyss-badges: 30px;
     }
 
-    .layout-tv:has(.backgroundContainer.withBackdrop) #itemDetailPage:has(.abyss-quality) {
+    .layout-tv:is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage:has(.abyss-quality) {
         --abyss-badges: 42px;
     }
 
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage:has(.abyss-key > *) {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage:has(.abyss-key > *) {
         --abyss-key-lines: 48px;
     }
 
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage:has(.abyss-key > * + *) {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage:has(.abyss-key > * + *) {
         --abyss-key-lines: 74px;
     }
 
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage:has(.trackSelections:not(.hide)) {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage:has(.trackSelections:not(.hide)) {
         --abyss-tracks: 58px;
     }
 
-    :is(.layout-desktop, .layout-tv):has(.backgroundContainer.withBackdrop) #itemDetailPage #itemBackdrop#itemBackdrop {
+    :is(.layout-desktop, .layout-tv):is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage #itemBackdrop#itemBackdrop {
         height: max(70px, calc(86vh - 590px - var(--abyss-badges) - var(--abyss-key-lines) - var(--abyss-tracks))) !important;
     }
 }
 
 /* Laptop screens: keep the play button in sight, the credits go below it */
 @media (min-width: 1000px) and (max-height: 820px) {
-    .layout-desktop:has(.backgroundContainer.withBackdrop) #itemDetailPage .abyss-key {
+    .layout-desktop:is(.abyss-details-ready.abyss-details-image, :where(:not(.abyss-details-ready)):has(.backgroundContainer.withBackdrop)) #itemDetailPage .abyss-key {
         order: 42;
         margin: 1.1em 0 0 4vw;
     }

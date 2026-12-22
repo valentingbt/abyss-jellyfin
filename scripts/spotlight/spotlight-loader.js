@@ -1115,20 +1115,26 @@
   var open = document.querySelector("#itemDetailPage:not(.hide)");
   if (open) refresh(0, open);
 })();
-// Backdrop of the detail page: Jellyfin keeps the previous page's backdrop on screen until
-// the new one has loaded, and abyss.css shows it sharp as soon as the detail page opens, so
-// the wrong film appears first. The layers that belong to the item shown are marked here
-// (.abyss-backdrop-own) and abyss.css hides the others on the detail page. The guard class
-// is only set while this script runs: without it, or if the item cannot be read, every
-// backdrop stays visible.
+// Opening a detail page: Jellyfin keeps the previous page's backdrop on screen until the new
+// one has loaded, and only then tells the page has a backdrop (.withBackdrop). The wrong film
+// would appear first, and the classic layout before the streaming-style one. The item is read
+// here as soon as its page opens instead:
+//   .abyss-backdrop-own      layers that belong to the item shown, abyss.css hides the others
+//   .abyss-details-image     (html) the item has a backdrop: streaming-style layout right away
+//   .abyss-details-pending   (html) not known yet: abyss.css keeps the content out of sight
+// The guard and ready classes are only set while this script can answer; without them
+// abyss.css goes back to what Jellyfin shows.
 (function () {
   "use strict";
 
   var GUARD = "abyss-backdrop-guard";
+  var READY = "abyss-details-ready";
+  var IMAGE = "abyss-details-image";
+  var PENDING = "abyss-details-pending";
   var OWN = "abyss-backdrop-own";
   var root = document.documentElement;
-  var owners = {}; // item id -> ids whose backdrops Jellyfin may show for it
-  var pending = {};
+  var known = {}; // item id -> { owners: ids whose backdrops Jellyfin may show, image: has one }
+  var reading = {};
   var lastId = null;
 
   function currentId() {
@@ -1142,13 +1148,21 @@
   function guess(id) {
     var row = "#itemDetailPage [data-id='" + id + "']";
     var sameSeries = document.querySelector(row + "[data-type='Episode'], " + row + "[data-type='Season']");
-    return sameSeries && lastId ? [id].concat(owners[lastId] || [lastId]) : [id];
+    return sameSeries && lastId ? [id].concat(known[lastId] ? known[lastId].owners : lastId) : [id];
+  }
+
+  // Same rule as Jellyfin: the TV layout needs "Backdrops", the desktop one also shows them
+  // for "Details banner", which is on by default. Both settings are kept by the browser.
+  function backdropsEnabled(api) {
+    var user = api.getCurrentUserId();
+    if (localStorage.getItem(user + "-enableBackdrops") === "true") return true;
+    return !root.classList.contains("layout-tv") && localStorage.getItem(user + "-detailsBanner") !== "false";
   }
 
   function mark() {
     var id = currentId();
     if (!id) return;
-    var allowed = owners[id] || guess(id);
+    var allowed = known[id] ? known[id].owners : guess(id);
     Array.prototype.forEach.call(document.querySelectorAll(".backdropImage"), function (layer) {
       var match = /\/Items\/([0-9a-f-]+)\/Images\//i.exec(layer.getAttribute("data-url") || "");
       var owner = match ? match[1].replace(/-/g, "").toLowerCase() : null;
@@ -1156,39 +1170,66 @@
     });
   }
 
-  // Seasons and episodes use the backdrop of their series, programmes the one of their film.
-  function learn(id) {
-    var api = window.ApiClient;
-    if (!api) { root.classList.remove(GUARD); return; }
-    root.classList.add(GUARD);
-    if (owners[id] || pending[id]) return;
-    pending[id] = true;
-    api.getItem(api.getCurrentUserId(), id).then(function (item) {
-      owners[id] = [id, item.BackdropItemId, item.ParentBackdropItemId].filter(Boolean)
-        .map(function (owner) { return owner.replace(/-/g, "").toLowerCase(); });
-      mark();
-      if (currentId() === id) lastId = id;
-    }).catch(function () {
-      if (currentId() === id) root.classList.remove(GUARD);
-    }).then(function () { delete pending[id]; });
+  function giveUp() {
+    root.classList.remove(GUARD, READY, IMAGE, PENDING);
   }
 
-  function refresh() {
-    var id = currentId();
-    if (!id) return;
+  function show(id) {
+    var api = window.ApiClient;
     mark();
-    learn(id);
-    if (owners[id]) lastId = id;
+    root.classList.add(GUARD, READY);
+    root.classList.toggle(PENDING, !known[id]);
+    if (!known[id]) return;
+    root.classList.toggle(IMAGE, known[id].image && backdropsEnabled(api));
+    lastId = id;
+  }
+
+  // Seasons and episodes use the backdrop of their series, programmes the one of their film.
+  function read(api, id) {
+    if (reading[id]) return;
+    reading[id] = true;
+    var late = 0;
+    var timer = setInterval(function () {
+      // Jellyfin has filled the page and there is still no answer here: do not hold it back
+      if (currentId() !== id || !document.querySelector("#itemDetailPage:not(.hide) .nameContainer:not(:empty)")) return;
+      if (++late < 2) return;
+      if (!known[id]) giveUp();
+      done();
+    }, 400);
+    function done() {
+      clearInterval(timer);
+      delete reading[id];
+    }
+    api.getItem(api.getCurrentUserId(), id).then(function (item) {
+      var tags = item.BackdropImageTags || [];
+      var parentTags = item.ParentBackdropImageTags || [];
+      known[id] = {
+        image: tags.length > 0 || !!(item.ParentBackdropItemId && parentTags.length),
+        owners: [id, item.BackdropItemId, item.ParentBackdropItemId].filter(Boolean)
+          .map(function (owner) { return owner.replace(/-/g, "").toLowerCase(); }),
+      };
+      if (currentId() === id) show(id);
+    }).catch(function () {
+      if (currentId() === id && !known[id]) giveUp();
+    }).then(done);
+  }
+
+  function refresh(opening) {
+    var id = currentId();
+    var api = window.ApiClient;
+    if (!id || !api) { giveUp(); return; }
+    show(id);
+    // Read again at each visit: the images may have changed
+    if (opening || !known[id]) read(api, id);
   }
 
   ["viewbeforeshow", "viewshow"].forEach(function (name) {
     document.addEventListener(name, function (event) {
-      if (event.target && event.target.id === "itemDetailPage") refresh();
+      if (event.target && event.target.id === "itemDetailPage") refresh(name === "viewbeforeshow");
     });
   });
   // Runs before the next paint, so a new backdrop is marked before its fade-in starts
   new MutationObserver(mark).observe(root, { attributes: true, attributeFilter: ["data-url"], subtree: true });
 
-  root.classList.add(GUARD);
-  refresh();
+  if (document.querySelector("#itemDetailPage:not(.hide)")) refresh(true);
 })();
