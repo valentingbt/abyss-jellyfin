@@ -3031,6 +3031,12 @@ html[lang^="de"].layout-tv #itemDetailPage:has(.btnReplay:not(.hide)) .btnPlay .
         background-size: cover !important;
     }
 
+    /* The previous page's backdrop stays until the new one has loaded: keep it out of sight
+       (spotlight-loader.js marks the layers that belong to the item shown) */
+    .abyss-backdrop-guard:is(.layout-desktop, .layout-tv):has(#itemDetailPage:not(.hide)) .backdropContainer .backdropImage:not(.abyss-backdrop-own) {
+        visibility: hidden;
+    }
+
     :is(.layout-desktop, .layout-tv):has(#itemDetailPage:not(.hide)) .backgroundContainer.withBackdrop {
         background:
             linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0, transparent 16%),

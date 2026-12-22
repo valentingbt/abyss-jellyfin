@@ -1115,3 +1115,80 @@
   var open = document.querySelector("#itemDetailPage:not(.hide)");
   if (open) refresh(0, open);
 })();
+// Backdrop of the detail page: Jellyfin keeps the previous page's backdrop on screen until
+// the new one has loaded, and abyss.css shows it sharp as soon as the detail page opens, so
+// the wrong film appears first. The layers that belong to the item shown are marked here
+// (.abyss-backdrop-own) and abyss.css hides the others on the detail page. The guard class
+// is only set while this script runs: without it, or if the item cannot be read, every
+// backdrop stays visible.
+(function () {
+  "use strict";
+
+  var GUARD = "abyss-backdrop-guard";
+  var OWN = "abyss-backdrop-own";
+  var root = document.documentElement;
+  var owners = {}; // item id -> ids whose backdrops Jellyfin may show for it
+  var pending = {};
+  var lastId = null;
+
+  function currentId() {
+    if (!/^#\/?details/i.test(location.hash)) return null;
+    var match = /[?&]id=([0-9a-f]{32})/i.exec(location.hash);
+    return match ? match[1].toLowerCase() : null;
+  }
+
+  // Until the item is read: a season or an episode opened from a detail page keeps the
+  // backdrop of that page, which is nearly always the same one.
+  function guess(id) {
+    var row = "#itemDetailPage [data-id='" + id + "']";
+    var sameSeries = document.querySelector(row + "[data-type='Episode'], " + row + "[data-type='Season']");
+    return sameSeries && lastId ? [id].concat(owners[lastId] || [lastId]) : [id];
+  }
+
+  function mark() {
+    var id = currentId();
+    if (!id) return;
+    var allowed = owners[id] || guess(id);
+    Array.prototype.forEach.call(document.querySelectorAll(".backdropImage"), function (layer) {
+      var match = /\/Items\/([0-9a-f-]+)\/Images\//i.exec(layer.getAttribute("data-url") || "");
+      var owner = match ? match[1].replace(/-/g, "").toLowerCase() : null;
+      layer.classList.toggle(OWN, !!owner && allowed.indexOf(owner) !== -1);
+    });
+  }
+
+  // Seasons and episodes use the backdrop of their series, programmes the one of their film.
+  function learn(id) {
+    var api = window.ApiClient;
+    if (!api) { root.classList.remove(GUARD); return; }
+    root.classList.add(GUARD);
+    if (owners[id] || pending[id]) return;
+    pending[id] = true;
+    api.getItem(api.getCurrentUserId(), id).then(function (item) {
+      owners[id] = [id, item.BackdropItemId, item.ParentBackdropItemId].filter(Boolean)
+        .map(function (owner) { return owner.replace(/-/g, "").toLowerCase(); });
+      mark();
+      if (currentId() === id) lastId = id;
+    }).catch(function () {
+      if (currentId() === id) root.classList.remove(GUARD);
+    }).then(function () { delete pending[id]; });
+  }
+
+  function refresh() {
+    var id = currentId();
+    if (!id) return;
+    mark();
+    learn(id);
+    if (owners[id]) lastId = id;
+  }
+
+  ["viewbeforeshow", "viewshow"].forEach(function (name) {
+    document.addEventListener(name, function (event) {
+      if (event.target && event.target.id === "itemDetailPage") refresh();
+    });
+  });
+  // Runs before the next paint, so a new backdrop is marked before its fade-in starts
+  new MutationObserver(mark).observe(root, { attributes: true, attributeFilter: ["data-url"], subtree: true });
+
+  root.classList.add(GUARD);
+  refresh();
+})();
