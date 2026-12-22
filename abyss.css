@@ -4444,3 +4444,204 @@ html[lang^="de"].layout-tv #itemDetailPage:has(.btnReplay:not(.hide)) .btnPlay .
         flex-direction: column;
     }
 }
+
+/* ==========================================================================
+   Settings menu (every layout), like the account page of a streaming
+   service: the profile on one side, a plain list of links on the other.
+   React draws this page, so nothing is added to it: the user name carries
+   the avatar in its ::before. The last block of
+   scripts/spotlight/spotlight-loader.js gives the address of the user's
+   photo; without it, the default avatar stays.
+   ========================================================================== */
+
+body:has(#myPreferencesMenuPage:not(.hide)) .skinHeader .pageTitle {
+    visibility: hidden;
+}
+
+#myPreferencesMenuPage .readOnlyContent {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 46rem;
+    padding: 1rem 0 4rem;
+}
+
+/* The sections only group the links: their frames go away */
+#myPreferencesMenuPage .readOnlyContent > .verticalSection {
+    display: contents;
+}
+
+#myPreferencesMenuPage .userSection > .sectionTitle {
+    display: none;
+}
+
+/* Profile */
+#myPreferencesMenuPage .verticalSection:not(.adminSection, .userSection) > .sectionTitle {
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+    margin: 0 0 1.4rem;
+    padding: 0 !important;
+    color: rgb(var(--abyss-accent));
+    font-size: 1.9rem;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+}
+
+#myPreferencesMenuPage .verticalSection:not(.adminSection, .userSection) > .sectionTitle::before {
+    content: "person" / "";
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 5rem;
+    height: 5rem;
+    border-radius: var(--abyss-radius);
+    background: linear-gradient(145deg, #3d6b73, #1f3a4a) center / cover;
+    font: 400 3rem/1 "Material Icons Round";
+    font-feature-settings: "liga";
+    letter-spacing: normal;
+}
+
+.abyss-account-photo #myPreferencesMenuPage .verticalSection:not(.adminSection, .userSection) > .sectionTitle::before {
+    content: "";
+    background-image: var(--abyss-account-photo);
+}
+
+/* Links */
+#myPreferencesMenuPage .adminSection > .sectionTitle {
+    margin: 2.6rem 0 0.4rem;
+    padding: 0 !important;
+    color: rgb(var(--abyss-accent));
+    font-size: 1.35rem;
+    font-weight: 600;
+}
+
+#myPreferencesMenuPage .userSection > .sectionTitle + a {
+    margin-top: 2.2rem !important;
+}
+
+#myPreferencesMenuPage .readOnlyContent a.listItem-border {
+    border: 0 !important;
+    border-bottom: 1px solid rgba(var(--abyss-accent), 0.1) !important;
+    border-radius: 0 !important;
+    background: none !important;
+    color: rgba(var(--abyss-accent), 0.9);
+    font-weight: 400;
+    text-align: start;
+}
+
+#myPreferencesMenuPage .verticalSection > a.listItem-border:last-child {
+    border-bottom-color: transparent !important;
+}
+
+#myPreferencesMenuPage .listItem {
+    display: flex;
+    align-items: center;
+    gap: 1.4rem;
+    min-height: 3.9rem;
+    margin: 0 -0.8rem !important;
+    padding: 0 0.8rem;
+    border-radius: var(--abyss-radius);
+    background: none;
+    color: inherit;
+    transition: background-color 0.15s ease;
+}
+
+#myPreferencesMenuPage .listItemIcon {
+    flex: none;
+    width: 1em !important;
+    height: 1em !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: none !important;
+    color: inherit !important;
+    font-size: 1.65rem !important;
+    opacity: 0.6;
+}
+
+#myPreferencesMenuPage .listItemBody {
+    padding: 0;
+    color: inherit !important;
+}
+
+#myPreferencesMenuPage .listItemBodyText {
+    margin: 0;
+    padding: 0;
+    color: inherit !important;
+    font-size: 1.2rem;
+    font-weight: 400 !important;
+}
+
+#myPreferencesMenuPage .listItem::after {
+    content: "chevron_right" / "";
+    font: 400 1.6rem/1 "Material Icons Round";
+    font-feature-settings: "liga";
+    opacity: 0.4;
+}
+
+[dir="rtl"] #myPreferencesMenuPage .listItem::after {
+    transform: scaleX(-1);
+}
+
+/* Signing out opens no page */
+#myPreferencesMenuPage .btnLogout .listItem::after {
+    content: none;
+}
+
+#myPreferencesMenuPage a:is(:hover, :focus-visible, .show-focus:focus) .listItem {
+    background: rgba(var(--abyss-accent), 0.1) !important;
+    color: rgb(var(--abyss-accent)) !important;
+}
+
+#myPreferencesMenuPage a:is(:hover, :focus-visible, .show-focus:focus) .listItemIcon,
+#myPreferencesMenuPage a:is(:hover, :focus-visible, .show-focus:focus) .listItem::after {
+    opacity: 1;
+}
+
+#myPreferencesMenuPage a:is(:focus-visible, .show-focus:focus) {
+    outline: none;
+    transform: none !important;
+}
+
+#myPreferencesMenuPage a:is(:focus-visible, .show-focus:focus) .listItem {
+    box-shadow: 0 0 0 2px rgb(var(--abyss-accent));
+}
+
+@media (min-width: 900px) {
+    #myPreferencesMenuPage .readOnlyContent {
+        grid-template-columns: minmax(0, 20rem) minmax(0, 46rem);
+        column-gap: 7vw;
+        justify-content: center;
+        max-width: none;
+        padding-top: 2.4rem;
+    }
+
+    #myPreferencesMenuPage .readOnlyContent > .verticalSection > * {
+        grid-column: 2;
+    }
+
+    #myPreferencesMenuPage .verticalSection:not(.adminSection, .userSection) > .sectionTitle {
+        grid-column: 1;
+        grid-row: 1 / span 40;
+        position: sticky;
+        top: 8rem;
+        flex-direction: column;
+        align-items: flex-start;
+        align-self: start;
+        gap: 1.6rem;
+        margin: 0;
+        font-size: 2.3rem;
+    }
+
+    #myPreferencesMenuPage .verticalSection:not(.adminSection, .userSection) > .sectionTitle::before {
+        width: 10rem;
+        height: 10rem;
+        font-size: 6rem;
+    }
+
+    #myPreferencesMenuPage .listItem {
+        margin: 0 -1.2rem !important;
+        padding: 0 1.2rem;
+    }
+}

@@ -1233,3 +1233,51 @@
 
   if (document.querySelector("#itemDetailPage:not(.hide)")) refresh(true);
 })();
+// Photo of the user on the settings menu. React draws that page, so nothing is added to it:
+// the address goes in a CSS variable that abyss.css shows next to the name. Users without a
+// photo, or a photo that does not load, keep the default avatar.
+(function () {
+  "use strict";
+
+  var PHOTO = "abyss-account-photo";
+  var root = document.documentElement;
+  var owner = null;
+  var shown = null;
+  var run = 0;
+
+  function set(url) {
+    shown = url;
+    root.classList.toggle(PHOTO, !!url);
+    if (url) root.style.setProperty("--" + PHOTO, "url(" + JSON.stringify(url) + ")");
+    else root.style.removeProperty("--" + PHOTO);
+  }
+
+  function refresh() {
+    var api = window.ApiClient;
+    if (!api) return;
+    var token = ++run;
+    // An administrator can open the settings of someone else
+    var match = /[?&]userId=([0-9a-f-]+)/i.exec(location.hash);
+    var id = match ? match[1] : api.getCurrentUserId();
+    // Never the photo of the previous user while the right one loads
+    if (id !== owner) set(null);
+    owner = id;
+    api.getUser(id).then(function (user) {
+      if (token !== run) return;
+      if (!user.PrimaryImageTag) { set(null); return; }
+      var url = api.getUserImageUrl(user.Id, { type: "Primary", tag: user.PrimaryImageTag, height: 360 });
+      if (url === shown) return;
+      var image = new Image();
+      image.onload = function () { if (token === run) set(url); };
+      image.onerror = function () { if (token === run) set(null); };
+      image.src = url;
+    }).catch(function () {
+      if (token === run) set(null);
+    });
+  }
+
+  document.addEventListener("viewshow", function (event) {
+    if (event.target && event.target.id === "myPreferencesMenuPage") refresh();
+  });
+  if (document.querySelector("#myPreferencesMenuPage:not(.hide)")) refresh();
+})();
