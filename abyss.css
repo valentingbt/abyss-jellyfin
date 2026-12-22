@@ -3022,6 +3022,14 @@ html[lang^="de"].layout-tv #itemDetailPage:has(.btnReplay:not(.hide)) .btnPlay .
     content: "Fortsetzen";
 }
 
+/* Detail page, every layout: the previous page's backdrop stays until the new one has loaded
+   (or, on narrow screens, until Jellyfin clears it), and the banner's backdrop fades out over
+   the page. Keep both out of sight; spotlight-loader.js marks the layers of the item shown. */
+.abyss-backdrop-guard:has(#itemDetailPage:not(.hide)) .backdropContainer .backdropImage:not(.abyss-backdrop-own),
+.abyss-backdrop-guard:has(#itemDetailPage:not(.hide)) #abyss-spotlight-backdrop {
+    visibility: hidden;
+}
+
 @media (min-width: 1000px) {
 
     /* Sharp backdrop, darkened on the left and at the bottom for legibility */
@@ -3029,12 +3037,6 @@ html[lang^="de"].layout-tv #itemDetailPage:has(.btnReplay:not(.hide)) .btnPlay .
         filter: none !important;
         background-position: center 20% !important;
         background-size: cover !important;
-    }
-
-    /* The previous page's backdrop stays until the new one has loaded: keep it out of sight
-       (spotlight-loader.js marks the layers that belong to the item shown) */
-    .abyss-backdrop-guard:is(.layout-desktop, .layout-tv):has(#itemDetailPage:not(.hide)) .backdropContainer .backdropImage:not(.abyss-backdrop-own) {
-        visibility: hidden;
     }
 
     :is(.layout-desktop, .layout-tv):has(#itemDetailPage:not(.hide)) .backgroundContainer.withBackdrop {
