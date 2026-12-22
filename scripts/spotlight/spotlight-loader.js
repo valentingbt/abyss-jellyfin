@@ -1281,3 +1281,29 @@
   });
   if (document.querySelector("#myPreferencesMenuPage:not(.hide)")) refresh();
 })();
+// Title of the page, for the settings pages: abyss.css shows it next to their list instead of
+// in the header. Jellyfin writes it there in every layout, already in the user's language.
+(function () {
+  "use strict";
+
+  var NAME = "abyss-page-title";
+  var root = document.documentElement;
+  var watched = null;
+
+  function update() {
+    var text = watched.textContent.replace(/\s+/g, " ").trim();
+    root.classList.toggle(NAME, !!text);
+    root.style.setProperty("--" + NAME, JSON.stringify(text));
+  }
+
+  function watch() {
+    var title = document.querySelector(".skinHeader .pageTitle");
+    if (!title || title === watched) return;
+    watched = title;
+    new MutationObserver(update).observe(title, { childList: true, characterData: true, subtree: true });
+    update();
+  }
+
+  document.addEventListener("viewshow", watch);
+  watch();
+})();

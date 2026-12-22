@@ -2393,7 +2393,7 @@ body:has(#videoOsdPage) .skinHeader .MuiTypography-root.MuiTypography-body1 {
 }
 
 .headerButton.show-focus:focus,
-.raised.button-submit.emby-button.show-focus:focus {
+.raised.button-submit.emby-button.show-focus:focus:not(.userPreferencesPage form *) {
     transform: scale(1.02) !important;
     transition: transform 0.3s !important;
     margin-top: .4em !important;
@@ -4643,5 +4643,686 @@ body:has(#myPreferencesMenuPage:not(.hide)) .skinHeader .pageTitle {
     #myPreferencesMenuPage .listItem {
         margin: 0 -1.2rem !important;
         padding: 0 1.2rem;
+    }
+}
+
+/* ==========================================================================
+   Pages of the settings menu (every layout), in the same style as the menu:
+   icon, title and "Save" on one side, a plain list of settings on the other.
+   The title is the one Jellyfin writes in the header, given by the last block
+   of scripts/spotlight/spotlight-loader.js; without it, the header keeps it.
+   Display has two versions: the usual one, and a MUI one in the modern layout.
+   ========================================================================== */
+
+body:has(#userProfilePage:not(.hide)) .skinHeader .pageTitle,
+.abyss-page-title body:has(.userPreferencesPage:not(.hide)) .skinHeader .pageTitle {
+    visibility: hidden;
+}
+
+.userPreferencesPage form {
+    display: grid !important;
+    grid-template-columns: 5rem minmax(0, 1fr);
+    column-gap: 1.1rem;
+    max-width: 46rem !important;
+    padding: 1rem 0 4rem;
+}
+
+/* The sections only group the settings: their frames go away */
+.userPreferencesPage form :is(.verticalSection, .qualitySections, .perLibrarySettings, .mediaSegmentActionContainer, .detailSection, .checkboxListContainer),
+.userPreferencesPage form > .MuiStack-root,
+.userPreferencesPage form > .MuiStack-root > .MuiStack-root {
+    display: contents;
+}
+
+.userPreferencesPage form > *,
+.userPreferencesPage form :is(.verticalSection, .qualitySections, .perLibrarySettings, .mediaSegmentActionContainer, .detailSection, .checkboxListContainer) > *,
+.userPreferencesPage form > .MuiStack-root > *,
+.userPreferencesPage form > .MuiStack-root > .MuiStack-root > * {
+    grid-column: 1 / -1;
+}
+
+.userPreferencesPage form br {
+    display: none;
+}
+
+/* Icon and title */
+.userPreferencesPage form:not(.updatePasswordForm)::before {
+    content: "settings" / "";
+    grid-area: 1 / 1;
+    display: grid;
+    place-items: center;
+    width: 5rem;
+    height: 5rem;
+    margin-bottom: 1.4rem;
+    border-radius: var(--abyss-radius);
+    background: linear-gradient(145deg, #3d6b73, #1f3a4a);
+    color: rgb(var(--abyss-accent));
+    font: 400 2.6rem/1 "Material Icons Round";
+    font-feature-settings: "liga";
+}
+
+#displayPreferencesPage form::before {
+    content: "tv" / "" !important;
+}
+
+.homeScreenSettingsContainer form::before {
+    content: "home" / "" !important;
+}
+
+#languagePreferencesPage form::before {
+    content: "play_circle_filled" / "" !important;
+}
+
+.subtitlesettings form::before {
+    content: "closed_caption" / "" !important;
+}
+
+#controlsPreferencesPage form::before {
+    content: "keyboard" / "" !important;
+}
+
+#quickConnectPreferencesPage form::before {
+    content: "phonelink_lock" / "" !important;
+}
+
+.abyss-page-title .userPreferencesPage form:not(.updatePasswordForm)::after {
+    content: var(--abyss-page-title);
+    grid-area: 1 / 2;
+    align-self: center;
+    overflow: hidden;
+    margin-bottom: 1.4rem;
+    color: rgb(var(--abyss-accent));
+    font-size: 1.9rem;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Section titles; the first one goes away when it only repeats the title */
+.userPreferencesPage form :is(.sectionTitle, .MuiTypography-h2) {
+    margin: 2.6rem 0 0.4rem;
+    padding: 0;
+    color: rgb(var(--abyss-accent));
+    font-size: 1.35rem;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.userPreferencesPage form > :first-child:is(.sectionTitle),
+.userPreferencesPage form > :first-child > .sectionTitle:first-child,
+.userPreferencesPage form > .MuiStack-root > .MuiStack-root:first-child > .MuiTypography-h2 {
+    margin-top: 0;
+}
+
+.abyss-page-title :is(#controlsPreferencesPage, #quickConnectPreferencesPage) form .sectionTitle,
+.abyss-page-title :is(.homeScreenSettingsContainer, .subtitlesettings) form > .verticalSection:first-child > .sectionTitle {
+    display: none;
+}
+
+/* One line per setting: name and description, then the choice */
+.userPreferencesPage form :is(.selectContainer, .inputContainer, .checkboxContainer, .sliderContainer-settings),
+.userPreferencesPage form :is(.checkboxListContainer, .checkboxList) > label,
+.userPreferencesPage form .MuiFormControl-root:not(.MuiTextField-root) {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 17rem);
+    column-gap: 2rem;
+    align-content: center;
+    align-items: center;
+    box-sizing: border-box;
+    width: auto;
+    height: auto;
+    min-height: 3.9rem;
+    margin: 0 !important;
+    padding: 0.8rem 0;
+    border-bottom: 1px solid rgba(var(--abyss-accent), 0.1);
+}
+
+.userPreferencesPage form :is(.selectContainer, .inputContainer, .checkboxContainer, .sliderContainer-settings, .MuiFormControl-root, .checkboxList > label):is(:not(:has(~ :not(.hide))), :has(+ :is(.sectionTitle, .verticalSection))) {
+    border-bottom-color: transparent;
+}
+
+.userPreferencesPage form .selectTVHomeScreenContainer,
+.userPreferencesPage form .verticalSection > .verticalSection:not(:last-child) > label.checkboxContainer,
+.subtitlesettings form > .verticalSection:has(+ .checkboxContainer) > .fldRenderPgs {
+    border-bottom-color: rgba(var(--abyss-accent), 0.1) !important;
+}
+
+.userPreferencesPage form :is(.selectLabel, .inputLabel, .textareaLabel, .sliderLabel, .checkboxLabel, .MuiInputLabel-root, .MuiFormControlLabel-label) {
+    position: static;
+    grid-column: 1;
+    max-width: none;
+    margin: 0;
+    transform: none;
+    color: rgba(var(--abyss-accent), 0.9);
+    font-family: inherit;
+    font-size: 1.1rem;
+    font-weight: 400;
+    line-height: 1.35;
+    white-space: normal;
+}
+
+.userPreferencesPage form :is(.fieldDescription, .MuiFormHelperText-root) {
+    grid-column: 1;
+    margin: 0.2rem 0 0 !important;
+    padding: 0 !important;
+    color: rgba(var(--abyss-accent), 0.6);
+    font-family: inherit;
+    font-size: 0.95rem;
+    line-height: 1.4;
+}
+
+.userPreferencesPage form .verticalSection > .fieldDescription {
+    grid-column: 1 / -1;
+}
+
+#displayPreferencesPage form .MuiFormHelperText-root {
+    margin: 0.2rem 0 0 !important;
+}
+
+/* Lists, fields and sliders */
+.userPreferencesPage form .MuiTextField-root {
+    display: contents;
+}
+
+.userPreferencesPage form :is(.selectContainer, .inputContainer) > :is(select, input, .selectArrowContainer),
+.userPreferencesPage form .sliderContainer-settings > .sliderContainer,
+.userPreferencesPage form .MuiInputBase-root {
+    grid-area: 1 / 2;
+}
+
+@media (min-width: 600px) {
+    .userPreferencesPage form :is(.selectContainer, .inputContainer, .sliderContainer-settings):has(> .fieldDescription) > :is(select, input, .selectArrowContainer, .sliderContainer),
+    .userPreferencesPage form .MuiFormControl-root:has(> .MuiFormHelperText-root) .MuiInputBase-root {
+        grid-row: 1 / span 4;
+    }
+}
+
+.userPreferencesPage form :is(.emby-select, .emby-input, .emby-textarea, .MuiInputBase-root) {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 2.8rem;
+    margin: 0 !important;
+    border: 1px solid transparent !important;
+    border-radius: 10px !important;
+    background: rgba(var(--abyss-accent), 0.09) !important;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    color: rgb(var(--abyss-accent));
+    font-family: inherit;
+    font-size: 1.05rem;
+    transition: background-color 0.15s ease;
+}
+
+.userPreferencesPage form :is(.emby-input, .emby-textarea) {
+    padding: 0.6rem 0.9rem;
+}
+
+.userPreferencesPage form .emby-select {
+    padding: 0 2.6rem 0 0.9rem;
+    text-overflow: ellipsis;
+}
+
+[dir="rtl"] .userPreferencesPage form .emby-select {
+    padding: 0 0.9rem 0 2.6rem;
+}
+
+.userPreferencesPage form .emby-textarea {
+    font-family: monospace;
+}
+
+.userPreferencesPage form .MuiFilledInput-input {
+    padding: 0.6rem 0.9rem;
+}
+
+.userPreferencesPage form .MuiInputBase-multiline {
+    padding: 0;
+}
+
+.userPreferencesPage form :is(.emby-select, .emby-input, .emby-textarea, .MuiInputBase-root):hover {
+    background: rgba(var(--abyss-accent), 0.14) !important;
+}
+
+.userPreferencesPage form :is(.emby-select, .emby-input, .emby-textarea):focus,
+.userPreferencesPage form .MuiInputBase-root.Mui-focused {
+    border-color: rgb(var(--abyss-accent)) !important;
+    box-shadow: 0 0 0 1px rgb(var(--abyss-accent));
+}
+
+.userPreferencesPage form .selectArrowContainer {
+    position: static;
+    z-index: 1;
+    justify-self: end;
+    padding-inline-end: 0.7rem;
+}
+
+.userPreferencesPage form .selectArrow {
+    display: block;
+    margin: 0;
+    font-size: 1.5rem;
+    opacity: 0.6;
+}
+
+.userPreferencesPage form #inputTextColor {
+    justify-self: end;
+    width: 5rem;
+    padding: 0.35rem;
+}
+
+.userPreferencesPage form .inputContainer.customCssContainer {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.userPreferencesPage form .customCssContainer > textarea {
+    grid-row: 9;
+    margin-top: 0.8rem !important;
+}
+
+/* Switches in place of the check boxes */
+.userPreferencesPage form .checkboxContainer,
+.userPreferencesPage form :is(.checkboxListContainer, .checkboxList) > label {
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline: 0 5rem;
+}
+
+.userPreferencesPage form .checkboxContainer > .emby-checkbox-label {
+    position: static;
+    display: block;
+    height: auto;
+    padding: 0;
+}
+
+.userPreferencesPage form .checkboxOutline,
+.userPreferencesPage form .MuiCheckbox-root {
+    position: absolute;
+    top: 50%;
+    right: auto;
+    left: auto;
+    inset-inline-end: 0;
+    box-sizing: border-box;
+    width: 2.9rem;
+    height: 1.7rem;
+    margin: -0.85rem 0 0;
+    padding: 0;
+    border: 0 !important;
+    border-radius: 1rem !important;
+    background: rgba(var(--abyss-accent), 0.2);
+}
+
+.userPreferencesPage form :is(.checkboxOutline, .MuiCheckbox-root)::after {
+    content: "";
+    position: absolute;
+    top: 0.25rem;
+    inset-inline-start: 0.25rem;
+    width: 1.2rem;
+    height: 1.2rem;
+    border-radius: 50%;
+    background: rgba(var(--abyss-accent), 0.8);
+    transition: inset-inline-start 0.2s var(--abyss-ease);
+}
+
+.userPreferencesPage form .MuiCheckbox-root.Mui-checked {
+    background: rgb(var(--abyss-accent));
+}
+
+.userPreferencesPage form :checked ~ .checkboxOutline::after,
+.userPreferencesPage form .MuiCheckbox-root.Mui-checked::after {
+    inset-inline-start: 1.45rem;
+    background: #121212;
+}
+
+.userPreferencesPage form .checkboxIcon,
+.userPreferencesPage form .MuiCheckbox-root > svg {
+    visibility: hidden;
+}
+
+.userPreferencesPage form .MuiFormControl-root:has(> .MuiFormControlLabel-root) {
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline: 0 5rem;
+}
+
+.userPreferencesPage form .MuiFormControlLabel-root {
+    position: static;
+    margin: 0;
+}
+
+/* Order of the libraries */
+.userPreferencesPage form .paperList {
+    padding: 0;
+    border-radius: 0 !important;
+    background: none;
+    box-shadow: none;
+}
+
+.userPreferencesPage form .viewItem {
+    min-height: 3.9rem;
+    margin: 0 !important;
+    padding: 0;
+    border: 0 !important;
+    border-bottom: 1px solid rgba(var(--abyss-accent), 0.1) !important;
+    border-radius: 0 !important;
+    background: none !important;
+    font-weight: 400 !important;
+}
+
+.userPreferencesPage form .viewItem:last-child {
+    border-bottom-color: transparent !important;
+}
+
+.userPreferencesPage form .viewItem :is(div, span) {
+    color: rgba(var(--abyss-accent), 0.9) !important;
+    font-size: 1.1rem;
+    font-weight: 400 !important;
+}
+
+.userPreferencesPage form .viewItem .listItemIcon {
+    width: 1em !important;
+    height: 1em !important;
+    margin: 0 !important;
+    margin-inline-end: 1.2rem !important;
+    padding: 0 !important;
+    background: none !important;
+    font-size: 1.65rem !important;
+    opacity: 0.6;
+}
+
+.userPreferencesPage form .viewItem button .material-icons {
+    font-size: 1.6rem;
+}
+
+.userPreferencesPage form .viewItem button:is(:hover, :focus) .material-icons {
+    color: #121212 !important;
+}
+
+/* Preview of the subtitles */
+.userPreferencesPage form .verticalSection > div:has(> .subtitleappearance-preview) {
+    margin: 0 0 0.6rem !important;
+}
+
+.userPreferencesPage form .subtitleappearance-preview {
+    margin: 0.8rem 0 1rem !important;
+    border-radius: var(--abyss-radius);
+    background: linear-gradient(145deg, #3d6b73, #1f3a4a) !important;
+}
+
+/* Buttons */
+.userPreferencesPage form .button-submit,
+:is(#homeScreenPreferencesPage, #languagePreferencesPage) form .button-submit,
+html[data-theme="dark"] #displayPreferencesPage form button[type="submit"].MuiButton-root {
+    position: sticky;
+    bottom: 1rem;
+    order: 2;
+    align-self: stretch !important;
+    box-sizing: border-box;
+    width: auto !important;
+    min-height: 3.2rem;
+    margin: 2rem 0 0 !important;
+    border: 0 !important;
+    border-radius: var(--abyss-radius) !important;
+    background: rgb(var(--abyss-accent)) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: none;
+    color: #121212 !important;
+    font-size: 1.1rem;
+    font-weight: 600;
+    text-transform: none;
+}
+
+.userPreferencesPage form .button-submit:hover,
+html[data-theme="dark"] #displayPreferencesPage form button[type="submit"].MuiButton-root:hover {
+    background: rgba(var(--abyss-accent), 0.85) !important;
+    font-weight: 600;
+}
+
+.userPreferencesPage form .button-submit:is(:focus-visible, .show-focus:focus) {
+    transform: none !important;
+    outline: 2px solid rgb(var(--abyss-accent)) !important;
+    outline-offset: 3px;
+}
+
+/* In the modern layout, JellyFlare adds its settings before the others */
+#displayPreferencesPage form > #jf-prefs-section > .sectionTitle {
+    margin-top: 2.6rem;
+}
+
+#displayPreferencesPage form > #jf-prefs-section > * {
+    order: 1;
+}
+
+/* Quick Connect */
+#quickConnectPreferencesPage form .verticalSection > div:not(.inputContainer) {
+    color: rgba(var(--abyss-accent), 0.75);
+    font-size: 1.1rem;
+    line-height: 1.5;
+}
+
+#quickConnectPreferencesPage form .inputContainer {
+    display: block;
+    padding-top: 1.8rem;
+    border: 0;
+    text-align: start;
+}
+
+#quickConnectPreferencesPage form #txtQuickConnectCode {
+    height: 5.5rem;
+    margin-top: 0.6rem !important;
+}
+
+#quickConnectPreferencesPage form .button-submit {
+    margin-top: 0.6rem !important;
+}
+
+/* Profile */
+#userProfilePage > div {
+    box-sizing: border-box;
+    max-width: 46rem;
+    margin: 0 auto;
+}
+
+#userProfilePage .readOnlyContent {
+    display: grid !important;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 1.1rem;
+    max-width: none;
+    margin: 1rem 0 1.4rem !important;
+    border: 0 !important;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+}
+
+#userProfilePage .readOnlyContent > div {
+    display: flex !important;
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: 0.8rem;
+    margin: 0 !important;
+}
+
+#userProfilePage .readOnlyContent br {
+    display: none;
+}
+
+#userProfilePage .readOnlyContent .imagePlaceHolder {
+    display: block !important;
+    overflow: hidden;
+    border-radius: var(--abyss-radius);
+    background: linear-gradient(145deg, #3d6b73, #1f3a4a);
+}
+
+#userProfilePage #image {
+    width: 7rem !important;
+    height: 7rem !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    background-size: cover !important;
+}
+
+#userProfilePage #uploadImage {
+    margin: 0 !important;
+}
+
+#userProfilePage .username {
+    color: rgb(var(--abyss-accent));
+    font-size: 1.9rem !important;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+}
+
+#userProfilePage .readOnlyContent .raised {
+    position: static;
+    min-height: 2.6rem;
+    margin: 0 !important;
+    padding: 0 1.2rem;
+    border: 0 !important;
+    background: rgba(var(--abyss-accent), 0.12) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: none;
+    color: rgb(var(--abyss-accent)) !important;
+    font-weight: 500;
+}
+
+#userProfilePage .readOnlyContent .raised:is(:hover, :focus) {
+    background: rgba(var(--abyss-accent), 0.22) !important;
+}
+
+#userProfilePage form {
+    grid-template-columns: minmax(0, 1fr);
+    margin: 0 !important;
+    padding-top: 0;
+}
+
+#userProfilePage form .detailSection > div:last-child {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    margin-top: 1.6rem;
+}
+
+#userProfilePage form .detailSection > div:last-child .raised {
+    position: static;
+    order: 0;
+    flex: 1 1 14rem;
+    min-height: 3.2rem;
+    margin: 0 !important;
+    font-size: 1.1rem;
+}
+
+#userProfilePage form #btnResetPassword {
+    background: rgba(var(--abyss-accent), 0.12) !important;
+    color: rgb(var(--abyss-accent)) !important;
+    font-weight: 500;
+}
+
+#userProfilePage form #btnResetPassword:is(:hover, :focus) {
+    background: rgba(var(--abyss-accent), 0.22) !important;
+}
+
+/* Phones: the choice goes under the name */
+@media (max-width: 599px) {
+    .userPreferencesPage form :is(.selectContainer, .inputContainer, .sliderContainer-settings),
+    .userPreferencesPage form .MuiFormControl-root:not(.MuiTextField-root) {
+        grid-template-columns: minmax(0, 1fr);
+        padding-block: 1rem;
+    }
+
+    .userPreferencesPage form :is(.selectContainer, .inputContainer) > :is(select, input, textarea, .selectArrowContainer),
+    .userPreferencesPage form .sliderContainer-settings > .sliderContainer,
+    .userPreferencesPage form .MuiFormControl-root .MuiInputBase-root {
+        grid-area: 9 / 1;
+        margin-top: 0.7rem !important;
+    }
+
+    .userPreferencesPage form #inputTextColor {
+        justify-self: start;
+    }
+}
+
+@media (min-width: 900px) {
+    .userPreferencesPage form:not(.updatePasswordForm) {
+        grid-template-columns: minmax(0, 20rem) minmax(0, 46rem);
+        column-gap: 7vw;
+        justify-content: center;
+        max-width: none !important;
+        padding-top: 2.4rem;
+    }
+
+    .userPreferencesPage form:not(.updatePasswordForm) > *,
+    .userPreferencesPage form:not(.updatePasswordForm) :is(.verticalSection, .qualitySections, .perLibrarySettings, .mediaSegmentActionContainer, .checkboxListContainer) > *,
+    .userPreferencesPage form:not(.updatePasswordForm) > .MuiStack-root > *,
+    .userPreferencesPage form:not(.updatePasswordForm) > .MuiStack-root > .MuiStack-root > * {
+        grid-column: 2;
+    }
+
+    /* Icon, title and "Save" stay in sight, one under the other */
+    .userPreferencesPage form:not(.updatePasswordForm)::before {
+        grid-area: 1 / 1 / span 90;
+        position: sticky;
+        top: 8rem;
+        align-self: start;
+        width: 10rem;
+        height: 10rem;
+        margin: 0;
+        font-size: 5rem;
+    }
+
+    .abyss-page-title .userPreferencesPage form:not(.updatePasswordForm)::after {
+        grid-area: 1 / 1 / span 90;
+        position: sticky;
+        top: 19.4rem;
+        align-self: start;
+        margin: 11.4rem 0 0;
+        font-size: 2.3rem;
+    }
+
+    .userPreferencesPage form .btnSave,
+    :is(#homeScreenPreferencesPage, #languagePreferencesPage) form .btnSave,
+    html[data-theme="dark"] #displayPreferencesPage form button[type="submit"].MuiButton-root {
+        grid-area: 1 / 1 / span 90;
+        top: 24rem;
+        bottom: auto;
+        align-self: start !important;
+        width: 10rem !important;
+        margin: 16rem 0 0 !important;
+    }
+
+    #userProfilePage > div {
+        display: grid;
+        grid-template-columns: minmax(0, 20rem) minmax(0, 46rem);
+        column-gap: 7vw;
+        justify-content: center;
+        align-items: start;
+        max-width: none;
+        padding-top: 2.4rem;
+    }
+
+    #userProfilePage .readOnlyContent {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.6rem;
+        margin: 0 !important;
+    }
+
+    #userProfilePage .readOnlyContent > div {
+        gap: 1.4rem;
+    }
+
+    #userProfilePage .readOnlyContent .imagePlaceHolder {
+        justify-self: start;
+    }
+
+    #userProfilePage #image {
+        width: 10rem !important;
+        height: 10rem !important;
+    }
+
+    #userProfilePage .username {
+        font-size: 2.3rem !important;
     }
 }
