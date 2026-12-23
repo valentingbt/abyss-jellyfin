@@ -2421,7 +2421,8 @@ body:has(#videoOsdPage) .skinHeader .MuiTypography-root.MuiTypography-body1 {
     padding: 1em 0 0 !important;
 }
 
-.layout-mobile .libraryPage.withTabs:not(.noSecondaryNavPage) {
+/* Not with the MUI app bar of the modern layout: it has no tabs to make room for */
+.layout-mobile body:not(:has(header.MuiAppBar-root)) .libraryPage.withTabs:not(.noSecondaryNavPage) {
     padding-top: calc(8.5em + env(safe-area-inset-top)) !important;
 }
 
@@ -3921,6 +3922,10 @@ html[lang^="de"].layout-tv #itemDetailPage:has(.btnReplay:not(.hide)) .btnPlay .
    the left so the first one is not cut when it grows */
 .layout-tv #itemDetailPage :is(#castContent, #guestCastContent) .personCard .cardBox {
     margin: 6px 11px !important;
+}
+
+#itemDetailPage :is(#castContent, #guestCastContent) .personCard:focus .cardScalable {
+    outline: none !important;
 }
 
 .layout-tv #itemDetailPage :is(#castContent, #guestCastContent) .personCard:focus .cardScalable::after {
