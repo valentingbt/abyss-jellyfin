@@ -1307,3 +1307,139 @@
   document.addEventListener("viewshow", watch);
   watch();
 })();
+
+// "Unsaved changes" bar, for the settings pages: "Save" only shows once a setting differs from
+// what it was, and goes away when it is put back or saved. abyss.css hides Jellyfin's own button,
+// at the end of the list, as long as this block runs; the one of the bar presses it.
+(function () {
+  "use strict";
+
+  var SAVE = ".btnSave, button[type=submit].MuiButton-root";
+  var TEXT = {
+    en: "Unsaved changes",
+    fr: "Modifications non enregistrées",
+    es: "Cambios sin guardar",
+    de: "Nicht gespeicherte Änderungen",
+  };
+  var forms = new WeakMap();
+
+  // Left out, as "Save" does nothing for them: JellyFlare's own settings, which are saved as soon
+  // as they change, and the switch that shows the preview of the subtitles.
+  function read(form) {
+    var fields = form.querySelectorAll("input, select, textarea, .viewItem");
+    return JSON.stringify(Array.from(fields).filter(function (field) {
+      return !field.closest("#jf-prefs-section") && !field.matches(".chkPreview");
+    }).map(function (field) {
+      if (field.matches(".viewItem")) return field.dataset.viewid || field.textContent.trim();
+      return field.type === "checkbox" || field.type === "radio" ? field.checked : field.value;
+    }));
+  }
+
+  function build(form) {
+    var bar = document.createElement("div");
+    var box = document.createElement("div");
+    var note = document.createElement("span");
+    var button = document.createElement("button");
+    bar.className = "abyss-save";
+    bar.hidden = true;
+    note.setAttribute("role", "status");
+    note.textContent = TEXT[(document.documentElement.lang || "en").slice(0, 2).toLowerCase()] || TEXT.en;
+    button.type = "button";
+    button.textContent = form.querySelector(SAVE).textContent.trim();
+    button.addEventListener("click", function () { form.querySelector(SAVE).click(); });
+    box.append(note, button);
+    bar.append(box);
+    form.after(bar);
+    return bar;
+  }
+
+  function show(state, unsaved) {
+    if (state.bar.hidden !== unsaved) return;
+    var focused = state.bar.querySelector(":focus-visible");
+    state.bar.hidden = !unsaved;
+    // With a remote or a keyboard, do not leave the focus on a button that is gone
+    if (focused && !unsaved && state.last) state.last.focus({ preventScroll: true });
+  }
+
+  function compare(form, state) {
+    if (state.saved !== null) show(state, read(form) !== state.saved);
+  }
+
+  function moved(record) {
+    return Array.from(record.addedNodes).some(function (node) {
+      return node.nodeType === 1 && node.matches(".viewItem");
+    });
+  }
+
+  function follow(form) {
+    var state = forms.get(form);
+    if (state) return state;
+    state = { saved: null, last: null, bar: build(form) };
+    forms.set(form, state);
+    // The lists of the modern layout and the order of the libraries change without any event;
+    // elsewhere, new nodes only mean that Jellyfin is still filling the page in.
+    var modern = !!form.querySelector(".MuiButton-root");
+    new MutationObserver(function (records) {
+      if (modern || records.some(moved)) compare(form, state);
+    }).observe(form, {
+      attributeFilter: ["value"], characterData: true, childList: true, subtree: true,
+    });
+    return state;
+  }
+
+  function onEvent(e) {
+    var form = e.target.closest && e.target.closest(".userPreferencesPage form");
+    if (!form || !form.querySelector(SAVE)) return;
+    var state = follow(form);
+    var edited = e.type === "input" || e.type === "change";
+    if (e.type === "focusin") {
+      // Not a start: on a TV, Jellyfin gives the focus before it has filled the page in
+      state.last = e.target;
+      return;
+    }
+    if (state.saved === null) {
+      if (edited && !e.isTrusted) return; // Jellyfin itself, while filling the page in
+      // A change without a press before it: the former value is unknown, so the bar has to show
+      state.saved = edited ? "" : read(form);
+    }
+    compare(form, state);
+  }
+
+  // Jellyfin says "Settings saved" in a toast, and nothing when it fails: the bar then stays.
+  function onSubmit(e) {
+    var form = e.target;
+    var state = forms.get(form);
+    if (!state) return;
+    var sent = read(form);
+    var toasts = new MutationObserver(function (records) {
+      var told = records.some(function (record) {
+        return Array.from(record.addedNodes).some(function (node) {
+          return node.nodeType === 1 && (node.matches(".toast") || node.querySelector(".toast"));
+        });
+      });
+      if (!told) return;
+      toasts.disconnect();
+      state.saved = sent;
+      compare(form, state);
+    });
+    toasts.observe(document.body, { childList: true, subtree: true });
+    setTimeout(function () { toasts.disconnect(); }, 20000);
+  }
+
+  // Back on a page kept in memory, Jellyfin reads the settings again
+  function onShow(e) {
+    e.target.querySelectorAll("form").forEach(function (form) {
+      var state = forms.get(form);
+      if (!state) return;
+      state.saved = null;
+      show(state, false);
+    });
+  }
+
+  ["pointerdown", "keydown", "focusin", "input", "change"].forEach(function (type) {
+    document.addEventListener(type, onEvent, true);
+  });
+  document.addEventListener("submit", onSubmit, true);
+  document.addEventListener("viewshow", onShow);
+  document.documentElement.classList.add("abyss-save-bar");
+})();
